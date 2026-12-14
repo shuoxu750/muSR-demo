@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pb₂MgReO₆ · μSR experiment demo</title>
+<style>
+/* VOICE: calm lab instrument for a seminar demo, readable on a projector
+   IDEA: the experiment part of the talk as moving figures - beam, cooling in zero field, longitudinal field
+   PICTURE: the muon spin precessing in its local field, then A(t), nu(T) and the candidate structure
+   COLOUR and TYPE: white ground, ink text, one colour per physical quantity, system sans (offline)
+   LAYOUT: header with 4 steps + field-axis switch, two panels, a dock of grouped pop-up controls */
+:root{color-scheme:light;--bg:#f3f5f9;--panel:#fff;--line:#d9dfe8;--ink:#172033;--mute:#5d6a80;--soft:#f6f8fb;--grid:#edf0f5;--axis:#a3adbd;--cap:#fff8e1;--capl:#ecd9a2;
+ --B:#1d63d8;--nu:#0b7285;--T:#b35c00;--spin:#c2255c;--tq:#7048e8;--osc:#1d63d8;--tail:#74a0ec;--cor:#e8590c;--pm:#2f9e44;--bgc:#868e96;--gl:#ae3ec9;--fit:#c92a2a;--up:#e8590c;--dn:#099268;--hit:#2f9e44;--detB:#4c6ef5;--detF:#0ca678;--lf:#e67700}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f141c;--panel:#161d28;--line:#2a3445;--ink:#e6ebf3;--mute:#9aa6ba;--soft:#1b2330;--grid:#222b39;--axis:#4a576b;--cap:#2a2412;--capl:#4d4220;
+ --B:#5b9dff;--nu:#3bc9db;--T:#e0a03e;--spin:#f06595;--tq:#9775fa;--osc:#5b9dff;--tail:#9dbcf5;--cor:#ff8a4c;--pm:#51cf66;--bgc:#8f9aa8;--gl:#da77f2;--fit:#ff6b6b;--up:#ff922b;--dn:#20c997;--hit:#51cf66;--detB:#748ffc;--detF:#38d9a9;--lf:#ffa94d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f141c;--panel:#161d28;--line:#2a3445;--ink:#e6ebf3;--mute:#9aa6ba;--soft:#1b2330;--grid:#222b39;--axis:#4a576b;--cap:#2a2412;--capl:#4d4220;
+ --B:#5b9dff;--nu:#3bc9db;--T:#e0a03e;--spin:#f06595;--tq:#9775fa;--osc:#5b9dff;--tail:#9dbcf5;--cor:#ff8a4c;--pm:#51cf66;--bgc:#8f9aa8;--gl:#da77f2;--fit:#ff6b6b;--up:#ff922b;--dn:#20c997;--hit:#51cf66;--detB:#748ffc;--detF:#38d9a9;--lf:#ffa94d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--nu);outline-offset:1px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0;white-space:nowrap}
+.grow{flex:1}
+.lbl{color:var(--mute);font-size:13px;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--panel);padding:6px 10px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--panel)}
+#steps button.on{background:var(--nu);color:#fff}
+.hbtn{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 10px;white-space:nowrap}
+#cap{padding:6px 12px;background:var(--cap);border-bottom:1px solid var(--capl);font-size:14.5px}
+#fx{padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+#fx div{white-space:nowrap;overflow-x:auto}
+#fx .v{color:var(--mute)}
+.q-B{color:var(--B);font-weight:600}.q-nu{color:var(--nu);font-weight:600}.q-T{color:var(--T);font-weight:600}.q-spin{color:var(--spin);font-weight:600}.q-tq{color:var(--tq);font-weight:600}
+.q-osc{color:var(--osc);font-weight:600}.q-tail{color:var(--tail);font-weight:600}.q-cor{color:var(--cor);font-weight:600}.q-pm{color:var(--pm);font-weight:600}.q-bg{color:var(--bgc);font-weight:600}.q-gl{color:var(--gl);font-weight:600}.q-fit{color:var(--fit);font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden;flex:1}
+.ph{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;padding:6px 10px 0}
+.ph b{font-size:14.5px}
+.lg{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mute);white-space:nowrap;margin-right:9px}
+.q-m{color:var(--up);font-weight:600}
+.lg i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.lg i.dot{width:7px;height:7px;border-radius:50%}
+.cv{flex:1;min-height:110px;position:relative}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ro{padding:2px 10px 6px;font-size:13.5px;font-variant-numeric:tabular-nums;min-height:1.5em}
+.ro .warn{color:var(--fit)}
+#dock{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 10px;background:var(--panel);border-top:1px solid var(--line)}
+.gbtn{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 11px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.gbtn[aria-expanded=true]{border-color:var(--nu);box-shadow:inset 0 -3px 0 var(--nu)}
+.gbtn[hidden]{display:none}
+#tbox{display:flex;align-items:center;gap:8px;flex:1 1 240px;max-width:480px}
+#tLab{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:86px}
+.trk{position:relative;flex:1;padding-bottom:14px}
+.trk input{width:100%;display:block}
+#tMarks span{position:absolute;bottom:0;transform:translateX(-50%);font-size:11px;line-height:12px;color:var(--T);white-space:nowrap;font-weight:600}
+#tMarks span::before{content:"";position:absolute;left:50%;top:-5px;height:4px;border-left:1.5px solid var(--T)}
+#fx[hidden],#hbar[hidden],#dock[hidden]{display:none}
+#hbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px 0}
+.hbtn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.px{margin-left:auto;border:0;background:none;font-size:18px;line-height:1;color:var(--mute);width:30px;height:26px;border-radius:6px;flex:none}
+.px:hover{background:var(--soft);color:var(--ink)}
+.rul{height:66px;position:relative;flex:none;border-top:1px solid var(--grid)}
+.rul canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
+.empty{grid-column:1/-1;align-self:center;justify-self:center;color:var(--mute);padding:40px}
+input[type=range]{accent-color:var(--nu);height:28px;width:100%}
+#acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tst{display:flex;align-items:center;gap:8px;min-width:280px}.tst span{white-space:nowrap;color:var(--fit);font-weight:600}.tst input{width:160px}.tst output{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:84px}
+.act{border:1px solid var(--nu);background:var(--nu);color:#fff;border-radius:8px;padding:8px 12px;white-space:nowrap}
+.act.ghost{background:var(--panel);color:var(--nu)}
+.pop{position:fixed;z-index:10;max-height:min(66vh,580px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:8px 12px 10px}
+.pop[hidden]{display:none}
+.pop h3{font-size:13px;margin:8px 0 5px;color:var(--mute);font-weight:600}
+.row{display:grid;grid-template-columns:132px minmax(0,1fr) 92px;align-items:center;gap:8px;margin:2px 0}
+.row output{font-variant-numeric:tabular-nums;text-align:right;font-size:13px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:6px 11px;white-space:nowrap;font-size:13.5px}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.note{font-size:12.5px;color:var(--mute);margin:5px 0;line-height:1.4}
+.note b{color:var(--ink);font-weight:600}
+#card{position:fixed;inset:0;z-index:20;background:rgba(10,14,20,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+#card[hidden]{display:none}
+.cardin{background:var(--panel);border-radius:12px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:14px 18px;border:1px solid var(--line)}
+.cardin h2{font-size:17px;margin:0 0 6px}
+.cardin h3{font-size:14px;margin:12px 0 4px}
+.cardin ul{margin:0;padding-left:18px}
+.cardin li{margin:2px 0}
+@media (max-width:760px){
+ body{height:auto;overflow:auto}
+ main{grid-template-columns:minmax(0,1fr)!important}
+ .cv{min-height:250px;flex:none;height:250px}
+ .col{gap:8px}
+ #dock{position:sticky;bottom:0;z-index:5}
+ .row{grid-template-columns:104px minmax(0,1fr) 84px}
+ h1{font-size:15px}
+ #steps{width:100%;overflow-x:auto}
+ #fx div{white-space:normal}
+ #steps button{flex:1 0 auto;padding:6px 6px;font-size:12.5px}
+ .act,.gbtn{padding:7px 9px}
+}
+@media (prefers-reduced-motion:reduce){.act,.chip{transition:none}}
+
+.panel[data-p=trace]{flex:0.62}.panel[data-p=spins]{flex:1.38}.panel[data-p=hist]{flex:0.7}.panel[data-p=asy1]{flex:1.3}
+
+#instSeg button.on,#evSeg button.on,#idSeg button.on,#vwSeg button.on{background:var(--nu);color:#fff}
+.panel[data-p=tl]{flex:1.5}
+.panel[data-p=winA]{flex:1.3}.panel[data-p=winR]{flex:0.9}
+.ro .fxl{font-size:12.5px;color:var(--ink)}
+.panel[data-p=lfa]{flex:0.9}.panel[data-p=dec]{flex:1.25}
+@media (max-width:1400px){#fieldLbl{display:none}#steps button{padding:6px 8px}h1{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Pb₂MgReO₆ · μSR experiment</h1>
+ <div class="seg" id="steps">
+  <button data-s="1">1 · One muon</button><button data-s="2">2 · Beam</button><button data-s="3">3 · Signal</button><button data-s="4">4 · Window</button><button data-s="5">5 · Cooling</button><button data-s="6">6 · LF</button>
+ </div>
+ <span class="grow"></span>
+ <span class="lbl" id="fieldLbl">Field axis</span>
+ <div class="seg" id="units"><button data-u="mT">mT</button><button data-u="turns">turns / life</button><button data-u="MHz">MHz</button></div>
+ <button class="hbtn" id="fxBtn" aria-pressed="false">Formulas</button><button class="hbtn" id="ctlBtn" aria-pressed="true">Controls</button><button class="hbtn" id="cardBtn">Model card</button>
+</header>
+<div id="cap"></div>
+<div id="fx" hidden></div>
+<div id="hbar" hidden></div>
+<main id="main"></main>
+<footer id="dock">
+ <button class="gbtn" data-pop="popDisplay" id="gDisplay" aria-expanded="false">Display ▾</button>
+ <button class="gbtn" data-pop="popPaper" id="gPaper" aria-expanded="false">Paper values ▾</button>
+ <label id="tbox"><span class="q-T" id="tLab">T</span><span class="trk"><input type="range" id="tR" aria-label="Temperature"><span id="tMarks"></span></span></label>
+ <span id="acts"></span>
+</footer>
+
+<div class="pop" id="popDisplay" hidden>
+ <h3>Field axis (all field axes and read-outs)</h3>
+ <div class="chips" id="units2"><button class="chip" data-u="mT">mT</button><button class="chip" data-u="turns">turns per muon life</button><button class="chip" data-u="MHz">MHz</button></div>
+ <p class="note">turns per life = ν·τ<sub>μ</sub> = 135.54 MHz/T × 2.197 μs × B → <b>1 T ≈ 298 turns</b>, 1 mT ≈ 0.30 turns. With τ<sub>μ</sub> ≙ 100 years, Pb₂MgReO₆ (15.1 mT) turns once every ~22 years.</p>
+ <h3>A(t) plots</h3>
+ <div class="chips" id="tzs"><button class="chip" data-z="2">0–2 μs</button><button class="chip" data-z="4">0–4 μs</button><button class="chip" data-z="8">0–8 μs</button><button class="chip" id="tComp">Components</button></div>
+ <div class="row"><span>Animation speed</span><input type="range" id="rSp" min="0" max="100"><output id="oSp"></output></div>
+</div>
+
+<div class="pop" id="popPaper" hidden>
+ <h3>Values from the paper (Feng et al., J. Mater. Chem. C 14, 16403 (2026))</h3>
+ <div id="papList" class="note"></div>
+</div>
+
+<div id="card" hidden><div class="cardin" role="dialog" aria-label="Model card">
+ <h2>Model card: what is data, what is assumed</h2>
+ <h3>From the paper (Feng et al., J. Mater. Chem. C 14, 16403 (2026))</h3>
+ <ul><li>EMU (ISIS) ZF, LF and wTF, with support from GPS (PSI); ~400 mg powder in 25 μm Ag foil, flypast geometry.</li>
+ <li>T &lt; 11.5 K, Eq. (1): A(t) = A₁cos(2πνt)e<sup>−λ₁t</sup> + A₂e<sup>−λ₂t</sup> + A₃ with A₁ = 12(3) %, A₂ = 3.92(2) %, A₃ = 8.03(2) % (Ag foil and holder), λ₁ = 12.4(8) μs⁻¹, λ₂ = 0.45(1) μs⁻¹, all temperature independent.</li>
+ <li>ν(T) = ν(0)[1 − (T/T₂)²]<sup>β</sup>, ν(0) = 2.04(4) MHz ↔ 15.1 mT, T₂ = 11.3(1) K, β = 0.38(4) (3D Heisenberg).</li>
+ <li>11.5 &lt; T &lt; 50 K, Eq. (2): A(t) = A₄e<sup>−λ₄t</sup> + A₅e<sup>−λ₅t</sup> + A₆ with A₄ = 3.3(1) %, A₅ = 4.60(4) % fixed; λ₄(T), λ₅(T), A₆(T) read from Fig. 10b–c (digitized, ±2 % of axis).</li>
+ <li>Dipole fields at DFT muon sites: collinear AFM gives one broad peak (7.7 mT wide); moment 0.16(6) μ<sub>B</sub> per Re.</li></ul>
+ <h3>Facility data</h3>
+ <ul><li>EMU: pulses ~80 ns FWHM, muons every 20 ms with one pulse in five sent to the second target (40 per second); ~10⁴ muons per pulse; measurable frequencies 0.1–10 MHz; surface-muon range ~160 mg/cm².</li>
+ <li>GPS: continuous beam, timing ~0.16 ns; only one muon in the sample during the ~10 μs data gate.</li></ul>
+ <h3>Assumed (model, not data)</h3>
+ <ul><li>LF step (model; the paper’s LF data are in its SI). Starting point: the paper’s zero-field fits. 5 K: every muon has a static internal field B<sub>int</sub> (≈ 14 mT, random direction) plus B<sub>LF</sub> along the starting spin; the spin keeps the part along the total field, f = ⟨cos²θ⟩ over the powder (ZF: ⅓; B<sub>LF</sub> ≫ B<sub>int</sub>: → 1). Fluctuating fields: every relaxation rate is reduced as λ(B<sub>LF</sub>) = λ(0)·ν<sub>c</sub>²/(ν<sub>c</sub>² + (γ<sub>μ</sub>B<sub>LF</sub>)²) with an assumed ν<sub>c</sub> = 200 μs⁻¹ (γB = ν<sub>c</sub> at ≈ 235 mT); this applies to λ₂ (5 K), λ₄ and λ₅ (40 K). 20 K: half of λ₄ is taken as static, held like a static field of 8 mT [factor 1/(1 + (B<sub>LF</sub>/8 mT)²)], the other half and λ₅ as fluctuating. Decoupling plot: recovered = [A<sub>LF</sub>(0.3 μs) − A<sub>ZF</sub>(0.3 μs)] / [A(0) − A<sub>ZF</sub>(0.3 μs)], with the flat background (A₃ or A₆) removed.</li>
+ <li>EMU timing: the paper's A₁ already contains the pulse-width loss; the simulated counts use A₁/0.91 smeared by the 34 ns start-time spread, which gives back A₁.</li>
+ <li>Pictures: one layer of the Re lattice, slowed down; patch fraction follows A₆(T); the field at the muon is a 1/r³-weighted sum scaled to 15.1 mT. Beam step: 36 drawn muons stand for ~10⁴; individual spins precess in a broad field distribution (visual only). One-muon step: one muon life is slowed to ~3 s. “Ideal: λ₁ = 0”: every muon feels the same B(T) = 15.1 mT × [1 − (T/T₂)²]<sup>0.38</sup>, in a random direction. “Pb₂MgReO₆ (paper)”: the size of the field is spread with a half-width λ₁/γ<sub>μ</sub> ≈ 15 mT, which reproduces the damping λ₁ = 12.4 μs⁻¹ of the paper. Above T₂ the field jumps every 5 ns.</li><li>Signal step: counts are simulated from the paper’s fit functions (Poisson noise), then fitted again with the same functions (λ₁, λ₂ fixed below T₂).</li><li>Window step: the pulse is a Gaussian with σ = 34 ns (13 muons drawn at its quantiles); the visible part is exp[−(2πνσ)²/2]; the ~10 μs window is a soft limit. The animation is slowed so that one turn takes ~2.4 s.</li><li>Every A(t) line is the paper’s function with the paper’s values: Eq. (1) below 11.3 K, Eq. (2) above. The line printed under each plot is exactly the function that is drawn (t in μs, rates in μs⁻¹). Steps 1–5: zero field and EMU (GPS only to compare in step 2); LF only in step 6.</li><li>“Ideal: λ₁ = 0” (step 1 only): the same Eq. (1) with λ₁ set to 0 and nothing else changed — what one identical field for every muon would give. It shows what the damping λ₁ = 12.4 μs⁻¹ does.</li>
+</ul>
+ <h3>Not in this demo</h3>
+ <ul><li>The magnetic structure (DFT muon sites, dipole sums): see the paper’s Fig. 8 on the slides. A simple toy lattice cannot reproduce the paper’s single broad peak, so it is left out.</li><li>The weak transverse field (wTF) data.</li></ul>
+ <p style="margin-top:12px"><button class="act" id="cardX">Close</button></p>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PI2=2*Math.PI;
+const GAM=0.1355388;            // gamma_mu/2pi in MHz per mT
+const TAU=2.19698;              // muon mean life (microseconds)
+const TPM=GAM*TAU;              // turns per mean life per mT
+const ADEC=1/3,CONE=0.5;        // decay asymmetry (energy averaged), detector cones (cos 60 deg)
+const NUC=200;                  // assumed fluctuation rate of dynamic fields (1/us): sets LF decoupling of dynamic relaxation
+const BS=8;                     // assumed static field scale (mT) in the short-range regime
+const WIN=10;                   // data window (us)
+const INST={EMU:{sig:0.034,note:'EMU (ISIS, pulsed): one pulse of ~10⁴ muons every 25 ms (40 per second), ~80 ns wide. The start time of each muon is known only to ±34 ns, so fast oscillations wash out (limit ≈ 10 MHz). Clean long time window, low background.'},
+ GPS:{sig:0.00016,note:'GPS (PSI, continuous): one muon at a time, each timed to ~0.16 ns, so even GHz precession is visible. A new muon is accepted only after the ~10 μs data gate, which limits the rate.'}};
+const PAP={T2:11.3,T1:30,nu0:2.04,beta:0.38,A1:0.12,l1:12.4,A2:0.0392,l2:0.45,A3:0.0803,A4:0.033,A5:0.046,width:7.7,mom:0.16,
+ nu:[[2.3,1.98],[3.2,1.97],[5.13,1.88],[7.13,1.68],[9.17,1.36],[10.15,1.08],[11.14,0.52],[11.9,0]],
+ A6:[[11.74,7.89],[12.16,7.92],[12.65,8.14],[13.14,8.34],[15.18,8.96],[19.18,9.85],[21.22,10.11],[23.19,10.43],[25.23,10.85],[27.27,11.68],[29.23,11.96],[34.29,12.15],[39.28,12.21],[44.27,12.12],[49.33,12.15]],
+ l4:[[11.74,8.62],[12.16,6.63],[12.65,4.93],[13.14,3.29],[15.18,0.83],[19.18,0.44],[21.22,0.47],[23.19,0.48],[25.23,0.50],[27.27,0.49],[29.23,0.39],[34.29,0.345],[39.28,0.32],[44.27,0.33],[49.33,0.305]],
+ l5:[[11.81,0.449],[12.16,0.44],[12.58,0.426],[13.14,0.383],[15.18,0.132],[19.18,0.055],[21.22,0.050],[23.19,0.052],[25.23,0.051],[27.27,0.054],[29.23,0.044],[34.29,0.0255],[39.28,0.0162],[44.27,0.0116],[49.33,0.0103]]};
+const B0=PAP.nu0/GAM;           // 15.05 mT
+const TMIN=1.5,TMAX=50;
+const UNITS={mT:{k:1,ax:'B at the muon (mT)',sh:'mT'},turns:{k:TPM,ax:'turns per muon life',sh:'turns/life'},MHz:{k:GAM,ax:'ν (MHz)',sh:'MHz'}};
+const S={stage:1,T:5,inst:'EMU',lf:0,unit:'mT',comp:true,speed:1,tz:4,hidden:new Set(),cool:null,mdl:null,mint:null,ev:20,data:null,fit:null,wtest:null,seed:3,ideal:false,view:'full',mref:null,mid:null};
+const DSP={B:'F',F:'B'};
+
+/* ---------- helpers ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function pois(mu,R){if(mu<=0)return 0;if(mu>40)return Math.max(0,Math.round(mu+Math.sqrt(mu)*gauss(R)));const L=Math.exp(-mu);let k=0,p=1;do{k++;p*=R();}while(p>L);return k-1;}
+function gauss(R){let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(PI2*R());}
+const DIRS=(()=>{const n=400,a=[],g=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const z=1-2*(i+0.5)/n,r=Math.sqrt(1-z*z);a.push([r*Math.cos(g*i),r*Math.sin(g*i),z]);}return a;})();
+const res=(nu,sig)=>Math.exp(-0.5*(PI2*nu*sig)**2);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const scl=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>Math.hypot(a[0],a[1],a[2]);
+function rot(v,k,a){const c=Math.cos(a),s=Math.sin(a),kv=cross(k,v),kd=dot(k,v);return [v[0]*c+kv[0]*s+k[0]*kd*(1-c),v[1]*c+kv[1]*s+k[1]*kd*(1-c),v[2]*c+kv[2]*s+k[2]*kd*(1-c)];}
+function randDir(R){const z=2*R()-1,p=PI2*R(),r=Math.sqrt(1-z*z);return [r*Math.cos(p),r*Math.sin(p),z];}
+function emitDir(Sv,R){for(;;){const e=randDir(R);if(R()*(1+ADEC)<1+ADEC*dot(e,Sv))return e;}}
+const fB=b=>b<1?b.toFixed(2)+' mT':b<100?b.toFixed(1)+' mT':b<1000?b.toFixed(0)+' mT':(b/1000).toFixed(3)+' T';
+const fN=n=>(n<0.1?n.toFixed(3):n<10?n.toFixed(2):n<100?n.toFixed(1):n.toFixed(0))+' MHz';
+const fTu=t=>(t<10?t.toFixed(2):t<100?t.toFixed(1):t.toFixed(0));
+const fB3=b=>`${fB(b)} · ${fN(GAM*b)} · ${fTu(TPM*b)} turns/life`;
+const inUnit=b=>S.unit==='mT'?fB(b):S.unit==='MHz'?fN(GAM*b):fTu(TPM*b)+' turns';
+const pc=x=>(100*x).toFixed(x<0.1?2:1)+' %';
+function pal(){const cs=getComputedStyle(document.documentElement),o={};['panel','line','ink','mute','soft','grid','axis','B','nu','T','spin','tq','osc','tail','cor','pm','bgc','gl','fit','up','dn','hit','detB','detF','lf'].forEach(v=>o[v]=cs.getPropertyValue('--'+v).trim());return o;}
+function rgba(h,a){if(!h||h[0]!=='#'||h.length!==7)h='#5d6a80';const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+function interp(a,T,lg){if(T<=a[0][0])return a[0][1];const n=a.length;if(T>=a[n-1][0])return a[n-1][1];for(let i=1;i<n;i++)if(T<=a[i][0]){const [x0,y0]=a[i-1],[x1,y1]=a[i],f=(T-x0)/(x1-x0);return lg?Math.exp(Math.log(y0)+f*(Math.log(y1)-Math.log(y0))):y0+f*(y1-y0);}return a[n-1][1];}
+function setH(id,h){const e=$(id);if(e)e.innerHTML=h;}
+const lg=(c,t,d)=>`<span class="lg"><i class="${d?'dot':''}" style="background:${c}"></i>${t}</span>`;
+const logMap=(v,a,b)=>a*Math.pow(b/a,v/1000),logInv=(x,a,b)=>Math.round(1000*Math.log(x/a)/Math.log(b/a));
+
+/* ---------- physics: the paper's description of Pb2MgReO6 ---------- */
+const nuT=T=>T>=PAP.T2?0:PAP.nu0*Math.pow(1-(T/PAP.T2)**2,PAP.beta);
+const opT=T=>nuT(T)/PAP.nu0;
+const reg=T=>T<PAP.T2?'lro':T<PAP.T1?'sr':'pm';
+const A6hi=12.15,A6lo=7.89;
+function fcT(T){if(T<PAP.T2||T>=PAP.T1)return 0;const a=interp(PAP.A6,T);return Math.max(0,Math.min(1,(A6hi-a)/(A6hi-A6lo)));}
+function pars(T){const r=reg(T);if(r==='lro')return {r,nu:nuT(T)};return {r,l4:interp(PAP.l4,T,true),l5:interp(PAP.l5,T,true),A6:interp(PAP.A6,T)/100};}
+const RED=b=>{const w=PI2*GAM*b;return NUC*NUC/(NUC*NUC+w*w);};
+function lfSplit(B,b){if(!(b>0))return {f:1/3,Bt:B};let f=0,bt=0;for(const d of DIRS){const x=B*d[0],y=B*d[1],z=B*d[2]-b,t=Math.hypot(x,y,z);f+=t>1e-12?z*z/(t*t):1;bt+=t;}return {f:f/DIRS.length,Bt:bt/DIRS.length};}
+const LFC={};
+function lfSplitC(B,b){const k=B.toFixed(3)+'|'+b.toFixed(3);return LFC[k]||(LFC[k]=lfSplit(B,b));}
+/* model(t,T,b,inst,intrinsic): asymmetry components (absolute, e.g. 0.12 = 12 %) */
+function model(t,T,b,inst,intr,ideal){
+ const n=t.length,p=pars(T),c={osc:new Float64Array(n),tail:new Float64Array(n),bg:new Float64Array(n),fast:new Float64Array(n),slow:new Float64Array(n),flat:new Float64Array(n)},o={c,p,tot:new Float64Array(n)};
+ if(p.r==='lro'){
+  const B=p.nu/GAM,L=lfSplitC(B,b),nuE=GAM*L.Bt,k=(1-L.f)/(2/3),o0=PAP.A1/res(p.nu,INST.EMU.sig),kr=intr?1:res(nuE,INST[inst].sig),tA=PAP.A1*(1-k)+PAP.A2,l2=PAP.l2*RED(b);
+  o.info={f:L.f,Bt:L.Bt,nuE,oA:o0*k*(intr?1:res(nuE,INST[inst].sig)),tA,l2};
+  const l1=ideal?0:PAP.l1;o.info.l1=l1;   // ideal = the paper's Eq. (1) with lambda1 = 0, nothing else changed
+  for(let i=0;i<n;i++){const x=t[i];c.osc[i]=o0*k*kr*Math.cos(PI2*nuE*x)*Math.exp(-l1*x);c.tail[i]=tA*Math.exp(-l2*x);c.bg[i]=PAP.A3;}
+ }else{
+  const s=p.r==='sr'?0.5:0,l4=p.l4*(s/(1+(b/BS)**2)+(1-s)*RED(b)),l5=p.l5*RED(b);
+  o.info={l4,l5,A6:p.A6};
+  for(let i=0;i<n;i++){const x=t[i];c.fast[i]=PAP.A4*Math.exp(-l4*x);c.slow[i]=PAP.A5*Math.exp(-l5*x);c.flat[i]=p.A6;}
+ }
+ for(let i=0;i<n;i++)o.tot[i]=c.osc[i]+c.tail[i]+c.bg[i]+c.fast[i]+c.slow[i]+c.flat[i];
+ return o;}
+function grid(n,a,b){const t=new Float64Array(n);for(let i=0;i<n;i++)t[i]=a+(b-a)*i/(n-1);return t;}
+function idealNow(){return S.ideal&&S.stage===1;}
+function instNow(){return S.stage===2?S.inst:'EMU';}   // EMU everywhere; GPS only to compare in step 2
+function lfNow(){return S.stage===6?S.lf:0;}             // zero field in steps 1-5; LF only in step 6
+function recompute(){const t=grid(700,0,WIN),id=idealNow(),lf=lfNow(),ins=instNow();S.mdl=model(t,S.T,lf,ins,false,id);S.mdl.t=t;S.mref=model(t,S.T,lf,ins,false,false);S.mid=model(t,S.T,lf,ins,false,true);
+ const ti=grid(2201,0,WIN+0.2);S.mint={a:model(ti,S.T,lf,ins,true,id).tot,n:2201,dt:(WIN+0.2)/2200};}
+const fA=x=>(+(100*x).toFixed(2))+' %',fL=v=>v>=10?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(3),fE=v=>`e<sup>−${fL(v)} μs⁻¹·t</sup>`;
+// fxLine: the exact function that is drawn, with the numbers in use now (units written out, so any t unit works)
+function fxLine(m,lab){const p=m.p,i=m.info,head=`<span class="fxl"><b>${lab}:</b> A(t) = `;
+ if(p.r==='lro'){const d=i.l1>0?'·'+fE(i.l1):'',g=instNow()==='GPS'?` <span style="color:var(--mute)">(GPS: no pulse loss, ${fA(i.oA)} = 12 % ÷ ${res(p.nu,INST.EMU.sig).toFixed(2)})</span>`:'';
+  return head+`${fA(i.oA)}·cos(2π·${i.nuE.toFixed(2)} MHz·t)${d} + ${fA(i.tA)}·${fE(i.l2)} + ${fA(PAP.A3)}${g}</span>`;}
+ return head+`${fA(PAP.A4)}·${fE(i.l4)} + ${fA(PAP.A5)}·${fE(i.l5)} + ${fA(i.A6)}</span>`;}
+function fitLine(f){if(f.osc)return `<span class="fxl"><b>red dashed = your fit</b> (λ₁, λ₂ fixed): A(t) = ${fA(f.A1)}·cos(2π·${f.nu.toFixed(2)} MHz·t)·${fE(PAP.l1)} + ${fA(f.A2)}·${fE(PAP.l2)} + ${fA(f.A3)}</span>`;
+ return `<span class="fxl"><b>red dashed = your fit</b> (A₄, A₅ fixed): A(t) = ${fA(PAP.A4)}·${fE(f.l4)} + ${fA(PAP.A5)}·${fE(f.l5)} + ${fA(f.A6)}</span>`;}
+function aInt(t){const g=S.mint,x=t/g.dt,i=Math.max(0,Math.min(g.n-2,Math.floor(x))),f=x-i;return g.a[i]*(1-f)+g.a[i+1]*f;}
+
+/* ---------- counting (Monte Carlo histograms) ---------- */
+const MC={nb:100,B:null,F:null,n:0,det:0};
+const R1=rng(12345);
+function mcReset(){MC.B=new Float64Array(MC.nb);MC.F=new Float64Array(MC.nb);MC.n=0;MC.det=0;}
+function record(t,hit,R){const tr=t+INST[instNow()].sig*gauss(R);if(!hit||tr<0||tr>=WIN)return;const i=Math.floor(tr/WIN*MC.nb);(hit==='B'?MC.B:MC.F)[i]++;MC.det++;}
+function mcRun(n){for(let i=0;i<n;i++){MC.n++;const t=-TAU*Math.log(1-R1());if(t>=WIN+0.1)continue;const A=aInt(t),r=R1();record(t,r<0.25*(1+A)?'B':r<0.5?'F':'',R1);}}
+
+/* ---------- step 1: one muon at a time (the turning picture) ---------- */
+const R2=rng(777);
+const AN={on:false,t:0,life:1,S:[0,0,-1],f:null,rg:'lro',turns:0,trail:[],e:null,eAge:0,hit:'',jump:0,play:true,fastC:false};
+function anFire(){AN.f=muField(R2);AN.rg=reg(S.T);AN.t=0;AN.life=-TAU*Math.log(1-R2());AN.S=[0,0,-1];AN.turns=0;AN.trail=[[0,0,-1]];AN.e=null;AN.on=true;AN.jump=1/NUC;AN.hit='';}
+function anStep(dtR){
+ if(!AN.play)return;
+ if(!AN.on){if(AN.e){AN.eAge+=dtR;if(AN.eAge>1.1){AN.e=null;anFire();}}else anFire();return;}
+ let dt=dtR*TAU/3*S.speed;if(AN.t+dt>=AN.life)dt=AN.life-AN.t;
+ let left=dt;
+ while(left>1e-12){let h=left;if(AN.f.dyn){if(AN.jump<=0){AN.f=muField(R2);AN.jump=1/NUC;}h=Math.min(h,AN.jump);AN.jump-=h;}
+  const v=AN.f.v,Bt=nrm(v);
+  if(Bt>1e-12){const ang=-PI2*GAM*Bt*h,st=Math.max(1,Math.ceil(Math.abs(ang)/0.15));for(let j=0;j<st;j++)AN.S=rot(AN.S,scl(v,1/Bt),ang/st);AN.turns+=Math.abs(ang)/PI2;}
+  left-=h;}
+ AN.trail.push(AN.S);if(AN.trail.length>170)AN.trail.splice(0,AN.trail.length-170);
+ AN.t+=dt;
+ if(AN.t>=AN.life-1e-12){const e=emitDir(AN.S,R2);AN.hit=e[2]<-CONE?'B':e[2]>CONE?'F':'';MC.n++;if(AN.t<WIN)record(AN.t,AN.hit,R2);AN.on=false;AN.e=e;AN.eAge=0;}}
+function drawAnim(){
+ const cv=$('cvAnim');if(!cv)return;const {g,W,H}=setupCv(cv),K=pal();
+ const sc=Math.min(W/6.6,H/3.7),cx=W*0.56,cy=H*0.54,P=v=>[cx+sc*(v[2]-0.42*v[0]),cy-sc*(v[1]-0.22*v[0])];
+ g.font='12.5px system-ui,sans-serif';
+ const hitB=AN.e&&AN.hit==='B',hitF=AN.e&&AN.hit==='F';
+ [[-1.9,'F detector (forward)',hitB,K.detB],[1.9,'B detector (backward)',hitF,K.detF]].forEach(([z,lab,h,c])=>{const q=[[-0.95,-0.95],[0.95,-0.95],[0.95,0.95],[-0.95,0.95]].map(([x,y])=>P([x,y,z]));g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=rgba(c,h?0.55:0.13);g.fill();g.strokeStyle=c;g.lineWidth=1.5;g.stroke();const L=P([0,-1.22,z]);g.fillStyle=c;g.textAlign='center';g.textBaseline='top';g.fillText(lab,L[0],L[1]);});
+ const b0=P([0,0,-3.1]),b1=P([0,0,-0.5]);g.strokeStyle=K.mute;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(b0[0],b0[1]);g.lineTo(b1[0],b1[1]);g.stroke();g.setLineDash([]);g.fillStyle=K.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText('μ⁺ beam →',b0[0],b0[1]-4);g.textBaseline='top';g.fillText('spin starts backwards ←',b0[0],b0[1]+4);
+ const o=P([0,0,0]);const gr=g.createRadialGradient(o[0]-sc*0.15,o[1]-sc*0.15,2,o[0],o[1],sc*0.48);gr.addColorStop(0,rgba(K.axis,0.25));gr.addColorStop(1,rgba(K.axis,0.6));g.fillStyle=gr;g.beginPath();g.arc(o[0],o[1],sc*0.46,0,PI2);g.fill();
+ g.fillStyle=K.mute;g.textAlign='center';g.textBaseline='top';const sl=P([0,-0.5,0]);g.fillText('Pb₂MgReO₆ powder',sl[0],sl[1]);
+ if(AN.f){const v=AN.f.v,Bt=nrm(v);
+  if(Bt>1e-9){const u=scl(v,1/Bt),bl=AN.f.dyn?0.55+0.75*Math.min(1,Bt/12):1.3;
+   arrow(g,o,P(scl(u,bl)),AN.f.dyn?rgba(K.B,0.75):K.B,3);const lb=P(scl(u,bl+0.15));g.fillStyle=K.B;g.font='bold 14px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(AN.f.dyn?'B(t)':'B',lb[0],lb[1]);g.font='12.5px system-ui,sans-serif';}
+  if(AN.trail.length>1){g.lineWidth=1.6;for(let j=1;j<AN.trail.length;j++){const a=P(AN.trail[j-1]),b=P(AN.trail[j]);g.strokeStyle=rgba(K.spin,0.08+0.5*j/AN.trail.length);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}}
+  const tip=P(AN.S);arrow(g,o,tip,K.spin,3.2);g.fillStyle=K.spin;g.font='bold 14px system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('μ spin',tip[0]+5,tip[1]-3);g.font='12.5px system-ui,sans-serif';
+  if(Bt>1e-9&&AN.on){const tq=cross(AN.S,scl(v,1/Bt)),L=nrm(tq);if(L>0.05){const e=add(AN.S,scl(tq,0.55));arrow(g,tip,P(e),K.tq,2.2);const tl=P(add(AN.S,scl(tq,0.68)));g.fillStyle=K.tq;g.textAlign='center';g.textBaseline='middle';g.fillText('τ',tl[0],tl[1]);}}}
+ if(AN.e){const e=AN.e,c=AN.hit?(AN.hit==='B'?K.detB:K.detF):K.mute;const a=Math.min(1,AN.eAge*3);g.globalAlpha=1-Math.max(0,AN.eAge-0.6)/0.5;arrow(g,o,P(scl(e,0.6+1.9*a)),c,2.4);const pl=P(scl(e,0.7+1.9*a));g.fillStyle=c;g.textAlign='left';g.textBaseline='bottom';g.fillText('e⁺'+(AN.hit?' → '+DSP[AN.hit]:' (missed)'),pl[0]+4,pl[1]-2);g.globalAlpha=1;}
+ g.fillStyle=K.mute;g.textAlign='right';g.textBaseline='top';g.fillText('slowed down: one muon life ≈ 3 s',W-8,6);g.textAlign='left';g.textBaseline='bottom';g.fillText('F / B are named after the initial spin, not the beam',8,H-6);g.textAlign='right';g.textBaseline='top';
+ if(AN.f&&AN.f.dyn){g.fillText('the field jumps every ~5 ns (fluctuating)',W-8,24);}}
+function roAnim(){const age=AN.t/TAU*100,Bt=AN.f?nrm(AN.f.v):0,nb=MC.B.reduce((a,b)=>a+b,0),nf=MC.F.reduce((a,b)=>a+b,0);
+ const where={lro:'ordered region: the field is static, the spin turns around it',sr:'short-range patch: the field wanders',pm:'paramagnet: the field is small and jumps fast'}[AN.rg]||'';
+ setH('roAnim',`age <b>${age.toFixed(0)} y</b> (life 2.197 μs ≙ 100 y) · turns so far <b class="q-B">${AN.turns.toFixed(2)}</b> · |B| now <span class="q-B">${fB(Bt)}</span>${AN.rg==='lro'?(idealNow()?' (the same for every muon)':' (different for every muon)'):''}<br><span style="color:var(--mute)">this muon: ${where}${AN.e?` · decayed at ${age.toFixed(0)} y, positron ${AN.hit?'hit '+DSP[AN.hit]:'missed both detectors'}`:''}<br>counted: muons ${MC.n.toLocaleString('en')} · F ${nb.toLocaleString('en')} · B ${nf.toLocaleString('en')} · one real run: ~2×10⁷</span>`);}
+
+/* ---------- step 2: the beam (pulsed bunches vs one at a time) ---------- */
+const BM={phase:'gap',ph:1,clock:0,mu:[],tr:[],flash:{B:0,F:0},pulses:0,play:true,fast:false,R:rng(99),gate:0,hits:[]};
+const TL={arr:[],pile:[],cur:0};
+function tlGen(){const Rr=rng(500+BM.pulses),a=[];let t=4+Rr()*8;while(t<100){a.push(t);t+=-28*Math.log(1-Rr());}
+ const pile=a.map((t,i)=>(i>0&&t-a[i-1]<10)||(i<a.length-1&&a[i+1]-t<10));let cur=pile.findIndex(p=>!p);if(cur<0){a.length=1;pile.length=1;pile[0]=false;cur=0;}TL.arr=a;TL.pile=pile;TL.cur=cur;}
+const NBUNCH=36;
+function fluctRms(p){return Math.sqrt(p.l4*NUC/2)/(PI2*GAM);}
+function muField(R){const p=pars(S.T),e=[0,0,-lfNow()];
+ if(p.r==='lro'){const B1=p.nu/GAM;let b=B1;if(!idealNow()){const hw=PAP.l1/(PI2*GAM);do{b=Math.abs(B1+hw*Math.tan(Math.PI*(R()-0.5)));}while(b>4*B0);}return {v:add(scl(randDir(R),b),e),dyn:false};}
+ const Br=fluctRms(p);return {v:add([gauss(R)*Br,gauss(R)*Br,gauss(R)*Br],e),dyn:true,Br};}
+function newPulse(){const R=BM.R,n=S.inst==='EMU'?NBUNCH:1;BM.mu=[];
+ for(let i=0;i<n;i++){const r=Math.sqrt(R())*0.82,a=PI2*R();BM.mu.push({x:r*Math.cos(a),y:r*Math.sin(a),off:n>1?(R()-0.5)*0.9:0,yb:n>1?(R()-0.5)*0.35:0,S:[0,0,-1],life:-TAU*Math.log(1-R()),dead:false,f:muField(R),jump:0});}
+ BM.phase='travel';BM.ph=0;BM.clock=0;BM.gate=0;BM.pulses++;BM.hits=[];if(S.inst==='GPS')tlGen();}
+function stepSpin(m,dt){let left=dt;const R=BM.R;
+ while(left>1e-12){let h=left;if(m.f.dyn){if(m.jump<=0){m.f=muField(R);m.jump=1/NUC;}h=Math.min(h,m.jump);m.jump-=h;}
+  const v=m.f.v,Bt=nrm(v);if(Bt>1e-9)m.S=rot(m.S,scl(v,1/Bt),-PI2*GAM*Bt*h);left-=h;}}
+function beamStep(dtw){
+ for(const k of ['B','F'])BM.flash[k]=Math.max(0,BM.flash[k]-dtw*2.2);
+ BM.tr.forEach(t=>t.age+=dtw);BM.tr=BM.tr.filter(t=>t.age<1.1);
+ if(!BM.play)return;
+ if(BM.phase==='gap'){BM.ph+=dtw;if(BM.ph>(S.inst==='EMU'?1.1:0.5))newPulse();return;}
+ if(BM.phase==='travel'){BM.ph+=dtw*S.speed;if(BM.ph>=0.9){BM.phase='live';BM.clock=0;}return;}
+ const rate=BM.mu.every(m=>m.dead)?(S.inst==='GPS'?8:4):1,dmu=dtw*S.speed*rate;
+ const sub=Math.max(1,Math.ceil(dmu/0.02));
+ for(let s=0;s<sub;s++){const h=dmu/sub;BM.clock+=h;
+  for(const m of BM.mu){if(m.dead)continue;stepSpin(m,h);if(BM.clock>=m.life){m.dead=true;MC.n++;const e=emitDir(m.S,BM.R),hit=e[2]<-CONE?'B':e[2]>CONE?'F':'';if(m.life<WIN)record(m.life,hit,BM.R);BM.hits.push({t:m.life,hit});BM.tr.push({x:m.x,y:m.y,e,hit,age:0});if(hit)BM.flash[hit]=1;}}}
+ if(BM.clock>=WIN){BM.phase='gap';BM.ph=0;}}
+function beamGeom(W,H){const R=Math.min(W*0.12,H*0.27),cx=W*0.52,cy=H*0.47;return {R,cx,cy,dx:R*2.35,dw:R*0.42,dh:R*1.05,gap:R*0.3};}
+function drawBeam(){const cv=$('cvBeam');if(!cv)return;const {g,W,H}=setupCv(cv),K=pal(),G=beamGeom(W,H),{R,cx,cy}=G;
+ g.font='12.5px system-ui,sans-serif';
+ const blocks=[['B',-1,K.detB,'F · forward'],['F',1,K.detF,'B · backward']];
+ for(const [k,sgn,c,lab] of blocks){const x=cx+sgn*G.dx-G.dw/2,a=0.12+0.5*BM.flash[k];g.fillStyle=rgba(c,a);g.strokeStyle=c;g.lineWidth=1.5;
+  for(const y of [cy-G.gap-G.dh,cy+G.gap]){g.fillRect(x,y,G.dw,G.dh);g.strokeRect(x+.5,y+.5,G.dw-1,G.dh-1);}
+  g.fillStyle=c;g.textAlign='center';g.textBaseline='bottom';g.font='bold 13px system-ui,sans-serif';g.fillText(lab,x+G.dw/2,cy-G.gap-G.dh-4);g.font='12.5px system-ui,sans-serif';}
+ g.strokeStyle=K.mute;g.setLineDash([5,4]);g.lineWidth=1.3;g.beginPath();g.moveTo(10,cy);g.lineTo(cx-R,cy);g.stroke();g.setLineDash([]);
+ g.fillStyle=K.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText('μ⁺ beam →',12,cy-6);g.textBaseline='top';g.fillText('spin points back ←',12,cy+6);
+ g.fillStyle=rgba(K.axis,0.5);g.beginPath();g.arc(cx,cy,R*1.07,0,PI2);g.fill();
+ const gr=g.createRadialGradient(cx-R*0.3,cy-R*0.3,3,cx,cy,R);gr.addColorStop(0,rgba(K.axis,0.18));gr.addColorStop(1,rgba(K.axis,0.42));g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,PI2);g.fill();
+ g.strokeStyle=rgba(K.mute,0.25);g.lineWidth=1;const Rg=rng(7);for(let i=0;i<26;i++){const a=PI2*Rg(),r=R*Math.sqrt(Rg())*0.92,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),s=R*0.09;g.beginPath();for(let j=0;j<6;j++){const b=a+j*PI2/6+0.3*Rg();g.lineTo(x+s*Math.cos(b),y+s*Math.sin(b));}g.closePath();g.stroke();}
+ g.fillStyle=K.mute;g.textAlign='center';g.textBaseline='top';g.fillText('Pb₂MgReO₆ powder in Ag foil',cx,cy+R*1.1+4);
+ const L=R*0.2;
+ if(BM.phase==='travel'){const p=Math.min(1,BM.ph/0.9),e=1-(1-p)*(1-p);
+  for(const m of BM.mu){const x0=10+m.off*R,y0=cy+m.yb*R*0.4,x1=cx+m.x*R,y1=cy-m.y*R,x=x0+(x1-x0)*e,y=y0+(y1-y0)*e;g.fillStyle=K.spin;g.beginPath();g.arc(x,y,3.6,0,PI2);g.fill();arrowL(g,[x,y],[x-L*0.9,y],K.spin,1.8);}}
+ if(BM.phase==='live'||BM.phase==='gap')for(const m of BM.mu){if(m.dead)continue;const x=cx+m.x*R,y=cy-m.y*R;g.fillStyle=K.spin;g.beginPath();g.arc(x,y,3.4,0,PI2);g.fill();const s=m.S;arrowL(g,[x,y],[x+s[2]*L,y-s[1]*L],K.spin,1.8);}
+ for(const t of BM.tr){const x0=cx+t.x*R,y0=cy-t.y*R,a=Math.min(1,t.age/0.22),al=t.age<0.5?1:Math.max(0,1-(t.age-0.5)/0.6);let dx=t.e[2],dy=-t.e[1];const l2=Math.hypot(dx,dy)||1;dx/=l2;dy/=l2;
+  let x1,y1;if(t.hit){const xd=cx+(t.hit==='B'?-1:1)*G.dx;const s=(xd-x0)/(dx||1e-6);x1=xd;y1=y0+dy*s;const lim=G.gap+G.dh;y1=Math.max(cy-lim,Math.min(cy+lim,y1));if(Math.abs(y1-cy)<G.gap)y1=cy+(y1<cy?-1:1)*(G.gap+4);}else{const Lm=R*1.1*Math.max(0.25,l2);x1=x0+dx*Lm;y1=y0+dy*Lm;}
+  const xe=x0+(x1-x0)*a,ye=y0+(y1-y0)*a;g.globalAlpha=al;arrowL(g,[x0,y0],[xe,ye],t.hit==='B'?K.detB:t.hit==='F'?K.detF:rgba(K.mute,0.5),t.hit?2.2:1.2);g.globalAlpha=1;}
+ g.font='bold 13px system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=K.ink;
+ const head=S.inst==='EMU'?`EMU · pulse ${BM.pulses} · ${NBUNCH} muons drawn (a real pulse: ~10⁴)`:`GPS · muon ${BM.pulses} · one at a time`;g.fillText(head,10,8);
+ g.font='12px system-ui,sans-serif';g.fillStyle=K.mute;
+ const st=BM.phase==='travel'?(S.inst==='EMU'?'the whole bunch arrives within ~80 ns':'one muon arrives; the clock starts'):BM.phase==='live'?(S.inst==='GPS'&&BM.mu.every(m=>m.dead)?'waiting for the 10 μs gate to close':`muon clock ${BM.clock.toFixed(2)} μs ≙ ${(BM.clock/TAU*100).toFixed(0)} years`):(S.inst==='EMU'?'next pulse 25 ms later (≈ 11 000 muon lives)':'next muon');
+ g.fillText(st,10,26);g.textAlign='right';g.fillText('slowed down: 1 μs ≙ '+(1/S.speed).toFixed(1)+' s',W-10,8);}
+
+function drawTL(){const cv=$('cvTL');if(!cv)return;const {g,W,H}=setupCv(cv),K=pal(),emu=S.inst==='EMU';
+ const l=26,r=W-22,y1=Math.max(70,H*0.32),y2=Math.max(y1+120,H*0.82);
+ g.font='bold 12.5px system-ui,sans-serif';g.fillStyle=K.ink;g.textAlign='left';g.textBaseline='top';
+ g.fillText(emu?'Lab time: one pulse every 25 ms':'Lab time: single muons at random times',l,6);
+ g.font='11.5px system-ui,sans-serif';
+ g.strokeStyle=K.axis;g.lineWidth=1.2;g.beginPath();g.moveTo(l,y1);g.lineTo(r,y1);g.stroke();
+ const X1=t=>l+t/100*(r-l);let z0,z1;
+ g.fillStyle=K.mute;g.textAlign='center';g.textBaseline='top';
+ if(emu){for(let t=0;t<=100;t+=25){g.fillRect(X1(t)-0.5,y1-3,1,6);g.fillText(t+' ms',X1(t),y1+4);}
+  for(let k=0;k<5;k++){const x=X1(25*k);g.fillStyle=k===1?K.detB:rgba(K.detB,0.4);g.fillRect(x-2.5,y1-28,5,28);}
+  g.fillStyle=K.detB;g.textBaseline='bottom';g.textAlign='left';g.fillText('this pulse: ~10⁴ μ⁺ within 80 ns',X1(25)-30,y1-32);
+  g.fillStyle=K.mute;g.textBaseline='top';g.fillText('then nothing for 25 ms → very low background',X1(25)+6,y1+20);
+  z0=X1(25)-2.5;z1=X1(25)+2.5;}
+ else{for(let t=0;t<=100;t+=20){g.fillRect(X1(t)-0.5,y1-3,1,6);g.fillText(t+' μs',X1(t),y1+4);}
+  TL.arr.forEach((t,i)=>{const p=TL.pile[i];if(!p){g.fillStyle=rgba(K.detF,i===TL.cur?0.25:0.1);g.fillRect(X1(t),y1-14,X1(Math.min(100,t+10))-X1(t),14);}
+   g.fillStyle=p?K.fit:i===TL.cur?K.detF:rgba(K.detF,0.6);g.fillRect(X1(t)-1.5,y1-26,3,26);});
+  g.textBaseline='bottom';g.textAlign='left';g.fillStyle=K.mute;g.fillText('~35 000 μ⁺/s · shaded: 10 μs data gate of each muon',l,y1-30);
+  const pi=TL.pile.findIndex(x=>x);if(pi>=0){g.fillStyle=K.fit;g.textAlign='center';g.textBaseline='top';g.fillText('2nd μ⁺ in the gate → rejected',Math.min(r-90,Math.max(l+90,X1(TL.arr[pi]))),y1+20);}
+  const t0=TL.arr[TL.cur]||0;z0=X1(t0);z1=X1(Math.min(100,t0+10));}
+ // zoom wedge
+ const yw0=y1+38,yw1=y2-34;g.fillStyle=rgba(K.axis,0.16);g.beginPath();g.moveTo(z0,yw0);g.lineTo(z1,yw0);g.lineTo(r,yw1);g.lineTo(l,yw1);g.closePath();g.fill();
+ g.font='bold 12.5px system-ui,sans-serif';g.fillStyle=K.ink;g.textAlign='left';g.textBaseline='bottom';
+ g.fillText(emu?'Zoom: the muon clock of this pulse (all muons share it)':'Zoom: the clock of this one muon',l,yw1-2);
+ g.font='11.5px system-ui,sans-serif';
+ const X2=t=>l+t/WIN*(r-l);
+ if(!emu){g.fillStyle=rgba(K.detF,0.12);g.fillRect(X2(0),y2-18,X2(WIN)-X2(0),18);}
+ g.strokeStyle=K.axis;g.beginPath();g.moveTo(l,y2);g.lineTo(r,y2);g.stroke();
+ g.fillStyle=K.mute;g.textAlign='center';g.textBaseline='top';for(let t=0;t<=WIN;t+=2){g.fillRect(X2(t)-0.5,y2-3,1,6);g.fillText(t+' μs',X2(t),y2+16);}
+ if(emu){g.fillStyle=rgba(K.detB,0.6);g.beginPath();g.moveTo(X2(-0.15),y2);for(let i=0;i<=40;i++){const t=-0.15+0.3*i/40;g.lineTo(X2(t),y2-30*Math.exp(-0.5*(t/0.034)**2));}g.closePath();g.fill();
+  g.fillStyle=K.detB;g.textAlign='left';g.textBaseline='bottom';g.fillText('pulse 80 ns: start = pulse centre ± 34 ns',X2(0)+8,y2-20);}
+ else{g.fillStyle=K.detF;g.fillRect(X2(0)-1.5,y2-30,3,30);g.textAlign='left';g.textBaseline='bottom';g.fillText('start counter: this muon, ±0.16 ns',X2(0)+8,y2-20);}
+ for(const h of BM.hits){if(h.t>WIN)continue;const x=X2(h.t);if(h.hit==='B'){g.fillStyle=K.detB;g.fillRect(x-1,y2-13,2,12);}else if(h.hit==='F'){g.fillStyle=K.detF;g.fillRect(x-1,y2+2,2,12);}else{g.fillStyle=rgba(K.mute,0.5);g.fillRect(x-0.5,y2-5,1,10);}}
+ if(BM.phase==='live'){const x=X2(Math.min(WIN,BM.clock));g.fillStyle=K.ink;g.beginPath();g.moveTo(x,y2-14);g.lineTo(x-6,y2-24);g.lineTo(x+6,y2-24);g.closePath();g.fill();}
+ setH('lgTL',lg(K.detB,'e⁺ in F (tick up)')+lg(K.detF,'e⁺ in B (tick down)'));
+ setH('roTL',emu?'<b>Pulsed:</b> one clock for the whole bunch. Each positron time goes into the B or F histogram. The next pulse comes 25 ms later (≈ 11 000 muon lives), so the window is clean and long.':'<b>Continuous:</b> every muon starts its own clock. If a second muon comes inside the 10 μs gate (red), the event is thrown away. Perfect timing, but fewer good muons per second.');}
+function arrowL(g,p0,p1,c,w){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w;if(L<2)return;const ux=dx/L,uy=dy/L,hs=Math.min(7,L*0.4);g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0]-ux*hs*0.7,p1[1]-uy*hs*0.7);g.stroke();g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p1[0]-ux*hs-uy*hs*0.5,p1[1]-uy*hs+ux*hs*0.5);g.lineTo(p1[0]-ux*hs+uy*hs*0.5,p1[1]-uy*hs-ux*hs*0.5);g.closePath();g.fill();}
+function roBeam(){const nb=MC.B.reduce((a,b)=>a+b,0),nf=MC.F.reduce((a,b)=>a+b,0),nu=nuT(S.T);
+ setH('roBeam',(S.inst==='EMU'?`<b>Pulsed:</b> a bunch arrives at once; the clock starts at the pulse centre, so each start time is uncertain by ±34 ns. ${nu>0?`At ${fN(nu)} one turn takes ${(1000/nu).toFixed(0)} ns → ±${(360*nu*0.034).toFixed(0)}° of phase: ${(100*res(nu,0.034)).toFixed(0)} % of the oscillation survives.`:'No precession above 11.3 K: only the relaxation matters, and EMU measures it cleanly.'}`:`<b>Continuous:</b> each muon is timed alone (±0.16 ns), but the next one must wait for the 10 μs gate → far fewer muons per second.`)
+  +`<br><span style="color:var(--mute)">counted: F ${nb.toLocaleString('en')} · B ${nf.toLocaleString('en')} · muons ${MC.n.toLocaleString('en')} (one EMU run: ~2×10⁷ events)</span>`);}
+function drawHist(){const cv=$('cvHist');if(!cv)return;const dt=WIN/MC.nb;let mx=1;for(let i=0;i<MC.nb;i++)mx=Math.max(mx,MC.B[i],MC.F[i]);
+ const F=frame(cv,{x:[0,WIN],y:[0,mx*1.12],xl:'t (μs)',yl:'counts'});
+ clip(F,g=>{[[MC.B,F.K.detB],[MC.F,F.K.detF]].forEach(([h,c])=>{g.strokeStyle=c;g.lineWidth=1.6;g.beginPath();for(let i=0;i<MC.nb;i++){const x0=F.X(i*dt),x1=F.X((i+1)*dt),y=F.Y(h[i]);i?g.lineTo(x0,y):g.moveTo(x0,y);g.lineTo(x1,y);}g.stroke();});});
+ setH('lgH',lg(F.K.detB,'F (forward = along the initial spin)')+lg(F.K.detF,'B (backward)')+'<span class="lg">both fall as e<sup>−t/2.2 μs</sup></span>');}
+function drawAsy1(){const cv=$('cvAsy1');if(!cv||!S.mdl)return;const dt=WIN/MC.nb,tz=S.tz;
+ const F=frame(cv,{x:[0,tz],y:[-4,30],xl:'t (μs)',yl:'A(t) (%)',zones:[{a:0,b:0.1,c:rgba(pal().axis,0.25)}]}),K=F.K;const xs=[],ys=[],es=[];
+ for(let i=0;i<MC.nb;i++){const N=MC.B[i]+MC.F[i];if(N<4)continue;const a=(MC.B[i]-MC.F[i])/N;xs.push((i+0.5)*dt);ys.push(100*a);es.push(100*Math.sqrt(Math.max(1-a*a,0.05)/N));}
+ line(F,[0,tz],[0,0],K.axis,1);const lro=reg(S.T)==='lro',id=idealNow()&&lro;
+ if(id)line(F,S.mdl.t,Array.from(S.mid.tot,p=>100*p),K.mute,2,[6,4]);
+ line(F,S.mdl.t,Array.from(S.mref.tot,p=>100*p),K.nu,2.2);
+ pts(F,xs,ys,es,K.ink,2,rgba(K.mute,0.6));
+ setH('lgA1',lg(K.ink,id?'counted: ideal (λ₁ = 0)':'counted: Pb₂MgReO₆',1)+lg(K.nu,lro?'paper Eq. (1)':'paper Eq. (2)')+(id?lg(K.mute,'ideal: λ₁ = 0'):'')+lg(rgba(K.axis,0.6),'first 0.1 μs: pulse'));
+ setH('roAsy1',fxLine(S.mref,'teal')+(id?'<br>'+fxLine(S.mid,'grey dashed'):''));}
+
+/* ---------- step 3: from many positrons to one number ---------- */
+const SNB=500;
+function simulate(){const nb=SNB,dt=WIN/nb,tc=new Float64Array(nb);for(let i=0;i<nb;i++)tc[i]=(i+0.5)*dt;
+ const P=model(tc,S.T,lfNow(),instNow(),false).tot,Rr=rng(S.seed*7919+13+Math.round(S.T*10)),E=S.ev*1e6,A=new Float64Array(nb),e=new Float64Array(nb);
+ for(let i=0;i<nb;i++){const t0=i*dt,base=0.5*E*(Math.exp(-t0/TAU)-Math.exp(-(t0+dt)/TAU));const nB=pois(base*(1+P[i]),Rr),nF=pois(base*(1-P[i]),Rr),N=nB+nF;A[i]=N?(nB-nF)/N:0;e[i]=N?Math.sqrt(Math.max(1-A[i]*A[i],0.01)/N):9;}
+ return {t:tc,A,e,dt,nb,T:S.T,ev:S.ev};}
+function solveN(M,v){const n=v.length,a=M.map((r,i)=>[...r,v[i]]);for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(a[j][i])>Math.abs(a[p][i]))p=j;[a[i],a[p]]=[a[p],a[i]];const d=a[i][i]||1e-30;for(let j=0;j<n;j++){if(j===i)continue;const f=a[j][i]/d;for(let k=i;k<=n;k++)a[j][k]-=f*a[i][k];}}return a.map((r,i)=>r[n]/(r[i]||1e-30));}
+function lsq(d,bs){const k=bs.length,M=[...Array(k)].map(()=>Array(k).fill(0)),v=Array(k).fill(0);let wyy=0;
+ for(let i=0;i<d.nb;i++){const w=1/(d.e[i]*d.e[i]);wyy+=w*d.A[i]*d.A[i];for(let a=0;a<k;a++){const ba=bs[a][i];v[a]+=w*ba*d.A[i];for(let c=a;c<k;c++)M[a][c]+=w*ba*bs[c][i];}}
+ for(let a=0;a<k;a++)for(let c=0;c<a;c++)M[a][c]=M[c][a];const c=solveN(M,v);let chi=wyy;for(let a=0;a<k;a++)chi-=c[a]*v[a];return {c,chi};}
+function fitData(d){const t=d.t,n=d.nb,one=new Float64Array(n).fill(1),h=0.005;
+ if(d.T<PAP.T2){const e2=t.map(x=>Math.exp(-PAP.l2*x)),e1=t.map(x=>Math.exp(-PAP.l1*x)),chis=[];let best=null,k=0;
+  for(let nu=0.2;nu<=6.0001;nu+=h,k++){const cs=t.map((x,i)=>e1[i]*Math.cos(PI2*nu*x)),r=lsq(d,[one,e2,cs]);chis.push(r.chi);if(!best||r.chi<best.chi)best={chi:r.chi,nu,k};}
+  let nu=best.nu,enu=h;const q=best.k;if(q>0&&q<chis.length-1){const a=chis[q-1],b=chis[q],c=chis[q+1],cur=a+c-2*b;if(cur>0){nu=best.nu-h*(c-a)/(2*cur);enu=Math.sqrt(2*h*h/cur);}}
+  const r=lsq(d,[one,e2,t.map((x,i)=>e1[i]*Math.cos(PI2*nu*x))]),c=r.c;
+  return {osc:true,nu,enu,A1:c[2],A2:c[1],A3:c[0],curve:x=>c[0]+c[1]*Math.exp(-PAP.l2*x)+c[2]*Math.exp(-PAP.l1*x)*Math.cos(PI2*nu*x),base:x=>c[0]+c[1]*Math.exp(-PAP.l2*x)};}
+ const E5=[];for(let b=0;b<50;b++){const l5=0.002*Math.pow(500,b/49);E5.push([l5,t.map(x=>Math.exp(-l5*x))]);}
+ const w=Array.from(d.e,e=>1/(e*e)),sw=w.reduce((x,y)=>x+y,0);let best=null;
+ for(let a=0;a<60;a++){const l4=0.05*Math.pow(400,a/59),E4=t.map(x=>Math.exp(-l4*x));for(const [l5,e5] of E5){if(l5>=l4)continue;
+  let m=0;const r=new Float64Array(n);for(let i=0;i<n;i++){r[i]=d.A[i]-PAP.A4*E4[i]-PAP.A5*e5[i];m+=w[i]*r[i];}m/=sw;let chi=0;for(let i=0;i<n;i++)chi+=w[i]*(r[i]-m)**2;
+  if(!best||chi<best.chi)best={chi,A6:m,l4,l5};}}
+ const B_=best;return {osc:false,l4:B_.l4,l5:B_.l5,A6:B_.A6,curve:x=>PAP.A4*Math.exp(-B_.l4*x)+PAP.A5*Math.exp(-B_.l5*x)+B_.A6};}
+const PIMG=new Image();PIMG.onload=()=>{if(S.stage===3)drawPfig();};PIMG.src='data:image/jpeg;base64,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';
+function drawPfig(){const cv=$('cvPfig');if(!cv)return;const {g,W,H}=setupCv(cv);g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
+ if(PIMG.complete&&PIMG.naturalWidth){const s=Math.min(W/PIMG.naturalWidth,H/PIMG.naturalHeight),w=PIMG.naturalWidth*s,h=PIMG.naturalHeight*s;g.drawImage(PIMG,(W-w)/2,(H-h)/2,w,h);}
+ setH('lgPf','');setH('roPfig','Measured on EMU (red) with the paper’s fit (blue). Of the oscillation only one dip (≈ 0.2 μs) and one bump (≈ 0.4 μs) are left; the slow fall is the ⅓ part along the field (A₂) plus the silver holder (A₃). Feng et al., J. Mater. Chem. C 14, 16403 (2026), CC BY 4.0.');}
+function drawSig(){const cv=$('cvSig');if(!cv||!S.mdl)return;if(!S.data)S.data=simulate();const d=S.data,p=pars(S.T),lro=p.r==='lro',zoom=S.view==='zoom';let L='';
+ if(zoom){
+  const xs=[],ys=[],es=[];for(let i=0;i+1<d.nb;i+=2){const w1=1/d.e[i]**2,w2=1/d.e[i+1]**2,t=(d.t[i]+d.t[i+1])/2;if(t<0.12||t>2.25)continue;xs.push(t);ys.push(100*(w1*d.A[i]+w2*d.A[i+1])/(w1+w2));es.push(100/Math.sqrt(w1+w2));}
+  let lo=1e9,hi=-1e9;for(let i=0;i<S.mdl.t.length;i++){const t=S.mdl.t[i];if(t<0.12||t>2.2)continue;const v=100*S.mdl.tot[i];lo=Math.min(lo,v);hi=Math.max(hi,v);}
+  lo=Math.floor((lo-0.8)*2)/2;hi=Math.ceil((hi+0.8)*2)/2;
+  const F=frame(cv,{x:[0,2.2],y:[lo,hi],xl:'t (μs)',yl:'A(t) (%), zoomed',zones:[{a:0,b:0.12,c:rgba(pal().axis,0.25)}]}),K=F.K;
+  pts(F,xs,ys,es,K.ink,1.8,rgba(K.mute,0.5));L+=lg(K.ink,`data: ${d.ev} M positrons, 40 ns bins (simulated)`,1);
+  line(F,S.mdl.t,Array.from(S.mdl.tot,v=>100*v),K.nu,2.4);L+=lg(K.nu,lro?'paper Eq. (1)':'paper Eq. (2)');
+  if(S.fit){line(F,S.mdl.t,Array.from(S.mdl.t,x=>100*S.fit.curve(x)),K.fit,2.2,[7,4]);L+=lg(K.fit,'your fit');}
+ }else{
+  const tz=S.tz,F=frame(cv,{x:[0,tz],y:[-2,28],xl:'t (μs)',yl:'A(t) (%)',zones:[{a:0,b:0.1,c:rgba(pal().axis,0.25)}]}),K=F.K;
+  const xs=[],ys=[],es=[];for(let i=0;i<d.nb;i++){if(d.t[i]>tz)break;xs.push(d.t[i]);ys.push(100*d.A[i]);es.push(100*d.e[i]);}
+  pts(F,xs,ys,es,K.ink,1.5,rgba(K.mute,0.4));L+=lg(K.ink,`data: ${d.ev} M positrons (simulated)`,1);
+  if(S.comp)compList().forEach(([c,col,lab])=>{const a=S.mdl.c[c];if(!a.some(v=>Math.abs(v)>1e-5))return;line(F,S.mdl.t,Array.from(a,v=>100*v),K[col],1.3,[5,3]);L+=lg(K[col],lab);});
+  line(F,S.mdl.t,Array.from(S.mdl.tot,v=>100*v),K.nu,2.2);L+=lg(K.nu,lro?'paper Eq. (1)':'paper Eq. (2)');
+  if(S.fit){line(F,S.mdl.t,Array.from(S.mdl.t,x=>100*S.fit.curve(x)),K.fit,2.2,[7,4]);L+=lg(K.fit,'your fit');}
+ }
+ setH('lgSig',L);
+ const f=S.fit;let ro='';
+ if(!f){ro=lro?(zoom?'Zoomed like the paper: the dip at ≈ 0.2 μs and the bump at ≈ 0.4 μs are all that is left of the oscillation. Compare with the real data on the right. Press <b>Fit</b>.'
+   :`Dots: 20 M simulated positrons. Teal: the paper’s Eq. (1).${S.comp?' Dashed: its three terms.':''} The oscillation is gone after ~0.3 μs (λ₁ = 12.4 μs⁻¹). Press <b>Zoom like the paper</b>, then <b>Fit</b>.`)
+   :'No oscillation above 11.3 K. Press <b>Fit</b>: it uses the paper’s Eq. (2), relaxation only, A₄ and A₅ fixed as in the paper.';}
+ else if(f.osc)ro=`<span class="q-fit">Fit:</span> ν = ${f.nu.toFixed(2)} ± ${f.enu.toFixed(2)} MHz → <span class="q-B">B = 2πν/γ<sub>μ</sub> = ${fB(f.nu/GAM)}</span> = ${fTu(TPM*f.nu/GAM)} turns per life &nbsp;·&nbsp; paper: ν(${S.T.toFixed(1)} K) = ${fN(p.nu)}. The fit finds the frequency that puts the dip and the bump in the right places. With ${d.ev} M positrons the error is ±${f.enu.toFixed(2)} MHz.`;
+ else ro=`<span class="q-fit">Fit:</span> no oscillation → no static order. λ₄ = ${f.l4.toFixed(2)} μs⁻¹, λ₅ = ${f.l5.toFixed(3)} μs⁻¹, flat A₆ = ${(100*f.A6).toFixed(1)} % &nbsp;·&nbsp; paper (Fig. 10b–c): λ₄ = ${p.l4.toFixed(2)}, λ₅ = ${p.l5.toFixed(3)}, A₆ = ${(100*p.A6).toFixed(1)} %`;
+ setH('roSig',ro+'<br>'+fxLine(S.mdl,'teal')+(f?'<br>'+fitLine(f):''));}
+function drawSpec(){const cv=$('cvSpec');if(!cv||!S.mdl)return;if(!S.data)S.data=simulate();const d=S.data,k=UNITS[S.unit].k,xm=40,n=200,p=pars(S.T);
+ if(p.r!=='lro'){const F=frame(cv,{x:[0,xm*k],y:[0,1.2],xl:UNITS[S.unit].ax,yl:'power (line = 1)'});F.g.fillStyle=F.K.mute;F.g.textAlign='center';F.g.textBaseline='middle';F.g.font='14px system-ui,sans-serif';F.g.fillText('No line above 11.3 K: no static field to turn around',F.m.l+F.pw/2,F.m.t+F.ph/2);setH('lgS','');setH('roSpec','Above T₂ the muon sees no static field: the spectrum has no line, A(t) only relaxes.');return;}
+ const mo=model(d.t,S.T,lfNow(),instNow(),false).c.osc,base=S.fit&&S.fit.osc?S.fit.base:null;let ws=0,mean=0;for(let i=0;i<d.nb;i++){const w=1/d.e[i]**2;ws+=w;mean+=w*d.A[i];}mean/=ws;
+ const y=Array.from(d.A,(a,i)=>a-(base?base(d.t[i]):mean));
+ const xs=[],pd=[],pm=[];for(let j=0;j<n;j++){const B=xm*j/(n-1),nu=GAM*B;let r1=0,i1=0,r2=0,i2=0;for(let i=0;i<d.nb;i++){const w=1/d.e[i]**2/ws,ph=PI2*nu*d.t[i],c=Math.cos(ph),s=Math.sin(ph);r1+=w*y[i]*c;i1+=w*y[i]*s;r2+=w*mo[i]*c;i2+=w*mo[i]*s;}xs.push(B*k);pd.push(r1*r1+i1*i1);pm.push(r2*r2+i2*i2);}
+ const ref=Math.max(...pm)||1;for(let j=0;j<n;j++){pd[j]/=ref;pm[j]/=ref;}
+ const F=frame(cv,{x:[0,xm*k],y:[0,1.6],xl:UNITS[S.unit].ax,yl:'power (model line = 1)'}),K=F.K;
+ clip(F,g=>{g.fillStyle=rgba(K.nu,0.2);g.beginPath();g.moveTo(F.X(xs[0]),F.Y(0));xs.forEach((x,i)=>g.lineTo(F.X(x),F.Y(pd[i])));g.lineTo(F.X(xs[n-1]),F.Y(0));g.closePath();g.fill();});
+ line(F,xs,pd,K.nu,1.6);line(F,xs,pm,K.B,1.8,[6,4]);
+ vline(F,p.nu/GAM*k,K.T,'paper ν(T)',[3,3],6);if(S.fit&&S.fit.osc)vline(F,S.fit.nu/GAM*k,K.fit,'your fit',[6,3],24);
+ setH('lgS',lg(K.nu,'Fourier power of the data')+lg(K.B,'paper model (shape)'));
+ setH('roSpec',`x-axis: ${S.unit==='turns'?'turns per muon life':S.unit==='MHz'?'ν = (γ<sub>μ</sub>/2π)B':'field B = 2πν/γ<sub>μ</sub>'}. The line is very broad: λ₁ = 12.4 μs⁻¹ damps the oscillation within ~0.1 μs, so the field is not the same for every muon. That is why the paper reads ν from the fit in time, not from this spectrum.`);}
+
+/* ---------- step 4: which frequencies can a spectrometer see? ---------- */
+const TW=10;
+const testB=()=>S.wtest!=null?S.wtest:nuT(S.T)/GAM;
+const vis=(nu,sig)=>res(nu,sig)*(1-Math.exp(-((nu*TW)**2)));
+function drawWinL(){const cv=$('cvWinL');if(!cv)return;const k=UNITS[S.unit].k,K=pal(),n0=0.005,n1=5000,u=nu=>Math.log10(nu/GAM*k);
+ const F=frame(cv,{x:[u(n0),u(n1)],y:[0,1.1],xl:UNITS[S.unit].ax+', log scale',yl:'visible part of the oscillation',logx:true,
+  zones:[{a:u(n0),b:u(0.1),c:rgba(K.axis,0.2),lab:'too slow'},{a:u(10),b:u(1200),c:rgba(K.cor,0.08),lab:'EMU blind'},{a:u(1200),b:u(n1),c:rgba(K.fit,0.09),lab:'too fast'}]});
+ const xs=[],ye=[],yg=[];for(let i=0;i<=500;i++){const nu=n0*Math.pow(n1/n0,i/500);xs.push(u(nu));ye.push(vis(nu,INST.EMU.sig));yg.push(vis(nu,INST.GPS.sig));}
+ line(F,xs,yg,K.detF,2.2);line(F,xs,ye,K.detB,2.8);
+ const Bs=nuT(S.T)/GAM;if(Bs>0)vline(F,u(GAM*Bs),K.ink,'Pb₂MgReO₆, '+S.T.toFixed(1)+' K',[5,4],22);
+ if(S.wtest!=null)vline(F,u(GAM*S.wtest),K.fit,'what-if',[3,3],40);
+ setH('lgW',lg(K.detB,'EMU (pulsed)')+lg(K.detF,'GPS (continuous)')+lg(K.ink,'sample')+(S.wtest!=null?lg(K.fit,'what-if'):''));
+ setH('roWinL',Bs>0?`Pb₂MgReO₆ at ${S.T.toFixed(1)} K: <span class="q-B">${fB3(Bs)}</span> → EMU keeps ${(100*vis(GAM*Bs,INST.EMU.sig)).toFixed(0)} %, GPS ${(100*vis(GAM*Bs,INST.GPS.sig)).toFixed(0)} %. Grey: less than one turn in ~10 μs.`:`Above T₂ = 11.3 K there is no static field: the sample line is gone. Lower T, or use the what-if slider.`);}
+
+/* ---------- step 4 animation: the muons of one pulse start at different times ---------- */
+const WZ=[-1.769,-1.198,-0.869,-0.615,-0.396,-0.194,0,0.194,0.396,0.615,0.869,1.198,1.769];
+const WA={t:null,hold:0};
+function winRate(nu,sg){return Math.max(1/(2.4*nu),6*sg/3);}
+function winStep(dt){const nu=GAM*testB(),sg=INST.EMU.sig;if(!(nu>0))return;const r=winRate(nu,sg);
+ if(WA.t===null)WA.t=-3*sg;
+ if(WA.hold>0){WA.hold-=dt;if(WA.hold<=0)WA.t=-3*sg;return;}
+ WA.t+=dt*r*S.speed;const end=3*sg+Math.max(2/nu,1.2*r);if(WA.t>end){WA.t=end;WA.hold=1.2;}}
+function drawWinA(){const cv=$('cvWinA');if(!cv)return;const {g,W,H}=setupCv(cv),K=pal(),B=testB(),nu=GAM*B,sg=INST.EMU.sig,t=WA.t===null?-3*sg:WA.t;
+ const R0=Math.max(22,Math.min((H-128)/2,W*0.16)),cy=24+16+R0,c1=[W*0.29,cy],c2=[W*0.75,cy],avgY=cy+R0+4,labY=avgY+20;
+ g.font='bold 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='top';
+ const nar=W<560;g.fillStyle=K.detB;g.fillText(nar?'EMU · one clock':'EMU: 13 muons of one pulse, one clock',c1[0],4);
+ g.fillStyle=K.detF;g.fillText(nar?'GPS · own clocks':'GPS: every muon has its own clock',c2[0],4);
+ const dir=ph=>[Math.sin(ph),-Math.cos(ph)];
+ const fan=(c,col,starts,label)=>{g.strokeStyle=rgba(col,0.35);g.lineWidth=1.2;g.beginPath();g.arc(c[0],c[1],R0,0,PI2);g.stroke();
+  g.fillStyle=K.mute;g.font='11.5px system-ui,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('start direction',c[0],c[1]-R0-2);
+  let sx=0,sy=0,n=0;
+  starts.forEach(tk=>{if(t<tk)return;const d=dir(PI2*nu*(t-tk));sx+=d[0];sy+=d[1];n++;arrow(g,c,[c[0]+R0*d[0],c[1]+R0*d[1]],rgba(K.spin,0.5),1.6);});
+  if(n){const mx=sx/n,my=sy/n;if(Math.hypot(mx,my)>0.03)arrow(g,c,[c[0]+R0*mx,c[1]+R0*my],col,4.2);
+   g.fillStyle=col;g.font='bold 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(label,c[0],c[1]+R0+4);}
+  else{g.fillStyle=K.mute;g.font='12px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('waiting for the pulse …',c[0],c[1]);}
+  g.fillStyle=col;g.beginPath();g.arc(c[0],c[1],4,0,PI2);g.fill();};
+ fan(c1,K.detB,WZ.map(z=>z*sg),(nar?'EMU sees ':'average = what EMU sees: ')+(100*res(nu,sg)).toFixed(0)+' %');
+ fan(c2,K.detF,WZ.map(()=>0),(nar?'GPS sees ':'average: ')+(100*res(nu,INST.GPS.sig)).toFixed(0)+' %');
+ // the pulse on a time strip (ns)
+ const y0=labY+16,y1=Math.max(y0+18,H-20),l=26,r=W-22,tmin=-3*sg,tmax=3*sg,X=x=>l+(Math.min(tmax,Math.max(tmin,x))-tmin)/(tmax-tmin)*(r-l);
+ g.fillStyle=rgba(K.detB,0.22);g.beginPath();g.moveTo(X(tmin),y1);for(let i=0;i<=60;i++){const x=tmin+(tmax-tmin)*i/60;g.lineTo(X(x),y1-(y1-y0)*Math.exp(-0.5*(x/sg)**2));}g.lineTo(X(tmax),y1);g.closePath();g.fill();
+ g.strokeStyle=K.axis;g.lineWidth=1;g.beginPath();g.moveTo(l,y1);g.lineTo(r,y1);g.stroke();
+ g.fillStyle=K.mute;g.font='11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='top';[-100,-50,0,50,100].forEach(v=>{const x=X(v/1000);g.fillRect(x-0.5,y1-3,1,6);g.fillText(v+' ns',x,y1+3);});
+ WZ.forEach(z=>{const tk=z*sg,x=X(tk),on=t>=tk;g.fillStyle=on?K.spin:rgba(K.mute,0.5);g.beginPath();g.arc(x,y1-(y1-y0)*Math.exp(-0.5*z*z)*0.5,on?4.5:3.5,0,PI2);g.fill();});
+ g.fillStyle=K.ink;g.textAlign='left';g.textBaseline='top';g.font='11.5px system-ui,sans-serif';g.fillText(nar?'EMU pulse: ~80 ns':'EMU pulse: muons arrive over ~80 ns (dots light up on arrival)',l,labY);
+ if(t<=tmax){const x=X(t);g.strokeStyle=K.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke();}
+ const deg=360*nu*sg;
+ setH('lgWA',lg(rgba(K.spin,0.7),'one muon spin',1)+lg(K.detB,'EMU average')+lg(K.detF,'GPS average'));
+ setH('roWinA',`Slowed down. All muons turn at ${fN(nu)} (one turn = ${1/nu<1?(1000/nu).toFixed(0)+' ns':(1/nu).toFixed(2)+' μs'}). One EMU pulse starts them ±34 ns apart → the arrows fan out by ±${deg<1?deg.toFixed(2):deg.toFixed(0)}° → the detectors see only the <b>average</b> (thick arrow). GPS times each muon, so its arrows stay together.`);}
+function drawWinR(){const cv=$('cvWinR');if(!cv)return;const K=pal(),B=testB(),nu=GAM*B,sg=INST.EMU.sig;
+ const tmax=nu>0?Math.min(20,Math.max(0.3,4/nu)):20,ts=tmax<0.5?1000:1,xl=tmax<0.5?'t (ns)':'t (μs)',x0=-Math.min(0.1,0.25*tmax);
+ const F=frame(cv,{x:[x0*ts,tmax*ts],y:[-1.2,1.2],xl,yl:'cos part (normalized)',zones:tmax>10?[{a:10*ts,b:tmax*ts,c:rgba(K.axis,0.18),lab:'after GPS gate'}]:[]});
+ const N=360,tt=[],gp=[],em=[];for(let i=0;i<=N;i++){const t=x0+(tmax-x0)*i/N;tt.push(t*ts);gp.push(t<0?NaN:Math.cos(PI2*nu*t));em.push(t<0?NaN:res(nu,sg)*Math.cos(PI2*nu*t));}
+ clip(F,g=>{const base=F.Y(-1.18),h=F.Y(-1.18)-F.Y(-0.78);g.fillStyle=rgba(K.detB,0.25);g.beginPath();g.moveTo(F.X(x0*ts),base);for(let i=0;i<=N;i++){const t=x0+(tmax-x0)*i/N;g.lineTo(F.X(t*ts),base-h*Math.exp(-0.5*(t/sg)**2));}g.lineTo(F.X(tmax*ts),base);g.closePath();g.fill();});
+ if(nu>0){[-2,-1.2,-0.4,0.4,1.2,2].forEach(q=>{const ti=q*sg,ys=tt.map(t=>{const T=t/ts;return T<ti?NaN:Math.cos(PI2*nu*(T-ti));});line(F,tt,ys,rgba(K.detB,0.35),1);});
+  line(F,tt,gp,K.detF,2.4);line(F,tt,em,K.detB,2.8);}
+ if(tmax>=10)vline(F,10*ts,K.mute,'GPS gate ends (10 μs)',[4,4],4);
+ setH('lgW2',lg(rgba(K.detB,0.6),'single muons (start times spread by the pulse)')+lg(K.detB,'EMU sum')+lg(K.detF,'GPS')+lg(rgba(K.detB,0.4),'pulse 80 ns'));
+ if(!(nu>0)){setH('roWinR','No precession to show (B = 0). Move the what-if slider.');return;}
+ const per=1/nu;setH('roWinR',`EMU keeps ${(100*res(nu,sg)).toFixed(0)} %, GPS ${(100*res(nu,INST.GPS.sig)).toFixed(0)} %: kept part = exp[−(2πνσ)²/2], σ = 34 ns (EMU), 0.16 ns (GPS). ${per>TW?'<span class="warn">Less than one turn in 10 μs: looks like slow relaxation, not an oscillation.</span> ':''}Pulse effect only; the sample’s own damping comes on top.`);}
+
+/* ---------- step 5: Re moments around one muon (picture) ---------- */
+const SP={nx:13,nz:9,re:[],cl:[],t:0,play:true,trace:[],B:[0,0],mu:{x:6.5,z:4.3}};
+(function(){const R=rng(4242),C=[];for(let m=0;m<6;m++)C.push({x:1+R()*(SP.nx-3),z:1+R()*(SP.nz-3),a:0.7+0.3*R()});
+ for(let k=0;k<SP.nz;k++)for(let i=0;i<SP.nx;i++)if((i+k)%2===0){let best=0,bi=0;C.forEach((c,ci)=>{const v=c.a*Math.exp(-((i-c.x)**2+(k-c.z)**2)/8);if(v>best){best=v;bi=ci;}});SP.re.push({i,k,s:k%2===0?1:-1,g:best+0.03*R(),cid:bi,phi:PI2*R(),eta:0,inC:false});}
+ [...SP.re].sort((a,b)=>a.g-b.g).forEach((r,idx,arr)=>r.pr=idx/(arr.length-1));
+ SP.cl=C.map(()=>{const th=PI2*R();return {th,tgt:th,next:0};});})();
+function spinStep(dt){if(!SP.play||!(dt>0))return;SP.t+=dt;const T=S.T,R=Math.random,ord=T<PAP.T2,mo=opT(T),fc=0.92*fcT(T),sig=ord?Math.sqrt(-2*Math.log(Math.max(mo,0.03))):0;
+ const xr=T>=PAP.T2&&T<PAP.T1?(T-PAP.T2)/(PAP.T1-PAP.T2):1,rcl=0.2+2.6*xr;
+ SP.cl.forEach(c=>{if(SP.t>c.next){c.tgt=PI2*R();c.next=SP.t-Math.log(1-R())/rcl;}const d=((c.tgt-c.th+Math.PI)%PI2+PI2)%PI2-Math.PI;c.th+=d*Math.min(1,dt*6);});
+ const flip=1-Math.exp(-9*dt);
+ for(const r of SP.re){
+  if(ord){r.eta+=-r.eta*dt/0.35+sig*Math.sqrt(2*dt/0.35)*gauss(R);r.phi=(r.s>0?0:Math.PI)+r.eta;r.inC=true;}
+  else if(fc>0&&r.pr>1-fc){r.eta+=-r.eta*dt/0.2+0.35*Math.sqrt(2*dt/0.2)*gauss(R);r.phi=SP.cl[r.cid].th+(r.s>0?0:Math.PI)+r.eta;r.inC=true;}
+  else{if(R()<flip)r.phi=PI2*R();r.eta=0;r.inC=false;}}
+ let bx=0,bz=0,ws=0;for(const r of SP.re){const dx=r.i-SP.mu.x,dz=r.k-SP.mu.z,d=Math.hypot(dx,dz);if(d>3.6)continue;const w=1/(d*d*d);bx+=w*r.s*Math.sin(r.phi);bz+=w*r.s*Math.cos(r.phi);ws+=w;}
+ SP.B=[B0*bx/ws,B0*bz/ws];SP.trace.push([SP.t,SP.B[1]]);while(SP.trace.length&&SP.t-SP.trace[0][0]>8)SP.trace.shift();}
+function drawSpins(){const cv=$('cvSpins');if(!cv)return;const {g,W,H}=setupCv(cv),K=pal(),T=S.T;
+ const h=Math.min((W-30)/(SP.nx),(H-24)/(SP.nz)),ox=(W-h*(SP.nx-1))/2,oz=(H-h*(SP.nz-1))/2,X=i=>ox+i*h,Y=k=>oz+(SP.nz-1-k)*h;
+ if(T>=PAP.T2){g.fillStyle=rgba(K.cor,0.12);for(const r of SP.re)if(r.inC){g.beginPath();g.arc(X(r.i),Y(r.k),h*0.92,0,PI2);g.fill();}}
+ else{g.fillStyle=rgba(K.osc,0.05);g.fillRect(X(0)-h*0.6,Y(SP.nz-1)-h*0.6,h*(SP.nx-1)+1.2*h,h*(SP.nz-1)+1.2*h);}
+ g.fillStyle=rgba(K.mute,0.4);for(let k=0;k<SP.nz;k++)for(let i=0;i<SP.nx;i++)if((i+k)%2){g.beginPath();g.arc(X(i),Y(k),Math.max(2,h*0.07),0,PI2);g.fill();}
+ for(const r of SP.re){const c=Math.cos(r.phi),sn=Math.sin(r.phi),L=h*0.42,col=c>0.5?K.up:c<-0.5?K.dn:K.tq;arrow(g,[X(r.i)-sn*L,Y(r.k)+c*L],[X(r.i)+sn*L,Y(r.k)-c*L],col,Math.max(1.8,h*0.06));g.fillStyle=K.ink;g.beginPath();g.arc(X(r.i),Y(r.k),Math.max(2.2,h*0.07),0,PI2);g.fill();}
+ const mx=ox+SP.mu.x*h,mz=oz+(SP.nz-1-SP.mu.z)*h,B=SP.B,Bm=Math.hypot(B[0],B[1]),L=h*1.5*Math.min(1.3,Bm/B0);
+ if(Bm>1e-6)arrow(g,[mx,mz],[mx+B[0]/Bm*L,mz-B[1]/Bm*L],K.B,3.2);
+ g.fillStyle=K.spin;g.beginPath();g.arc(mx,mz,Math.max(4.5,h*0.13),0,PI2);g.fill();
+ g.font='bold 13px system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('μ⁺',mx+7,mz+3);
+ g.font='12px system-ui,sans-serif';g.fillStyle=K.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText('slowed down for display',W-6,H-3);
+ setH('lgSp',lg(K.up,'Re moment up',1)+lg(K.dn,'down',1)+lg(K.tq,'other',1)+lg(rgba(K.cor,0.5),'correlated patch',1)+lg(rgba(K.mute,0.6),'Mg',1)+lg(K.B,'B at μ⁺'));}
+function rulerX(W){return {l:14,r:W-14};}
+function drawRuler(){const cv=$('cvRuler');if(!cv)return;const {g,W,H}=setupCv(cv),K=pal(),{l,r}=rulerX(W),X=T=>l+T/TMAX*(r-l),y0=18,y1=32;
+ [[0,PAP.T2,K.osc,'long-range AFM'],[PAP.T2,PAP.T1,K.cor,'short-range patches'],[PAP.T1,TMAX,K.pm,'paramagnet']].forEach(([a,b,c,lab])=>{g.fillStyle=rgba(c,0.2);g.fillRect(X(a),y0,X(b)-X(a),y1-y0);if(X(b)-X(a)>80){g.fillStyle=K.ink;g.font='11.5px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,(X(a)+X(b))/2,(y0+y1)/2);}});
+ g.font='11px system-ui,sans-serif';g.fillStyle=K.mute;g.textAlign='center';g.textBaseline='top';for(let T=0;T<=TMAX;T+=10)g.fillText(T+' K',X(T),y1+2);
+ g.strokeStyle=K.T;g.lineWidth=2;g.font='bold 11.5px system-ui,sans-serif';g.fillStyle=K.T;g.textBaseline='bottom';
+ [[PAP.T2,'T₂ = 11.3 K'],[PAP.T1,'T₁ ≈ 30 K']].forEach(([T,lab])=>{const x=X(T);g.beginPath();g.moveTo(x,y0-3);g.lineTo(x,y1+3);g.stroke();g.textAlign='center';g.fillText(lab,x,y0-3);});
+ const x=X(S.T);g.strokeStyle=K.ink;g.lineWidth=3;g.beginPath();g.moveTo(x,y0-2);g.lineTo(x,y1+2);g.stroke();g.fillStyle=K.ink;g.beginPath();g.moveTo(x,y1+14);g.lineTo(x-6,y1+22);g.lineTo(x+6,y1+22);g.closePath();g.fill();
+ g.font='bold 12px system-ui,sans-serif';g.textBaseline='middle';g.textAlign=x>W-80?'right':'left';g.fillText('now '+S.T.toFixed(1)+' K',x>W-80?x-10:x+10,y1+19);}
+function bindRuler(){const cv=$('cvRuler');if(!cv)return;const set=e=>{const b=cv.getBoundingClientRect(),{l,r}=rulerX(b.width);let T=(e.clientX-b.left-l)/(r-l)*TMAX;T=Math.max(TMIN,Math.min(TMAX,+T.toFixed(1)));S.cool=null;S.T=T;syncT();changed();acts();};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);set(e);};cv.onpointermove=e=>{if(e.buttons)set(e);};}
+function drawTrace(){const cv=$('cvTrace');if(!cv)return;const k=UNITS[S.unit].k,top=1.35*B0*k;
+ const F=frame(cv,{x:[-8,0],y:[-top,top],xl:'time (s, animation)',yl:'B at μ⁺ ('+UNITS[S.unit].sh+')'}),K=F.K,tr=SP.trace;
+ line(F,[-8,0],[0,0],K.axis,1);const bt=B0*opT(S.T)*k;if(bt>0)line(F,[-8,0],[bt,bt],K.nu,1.4,[6,4]);
+ if(tr.length>1){const t0=SP.t,xs=tr.map(p=>p[0]-t0),ys=tr.map(p=>p[1]*k);line(F,xs,ys,rgba(K.B,0.75),1.4);
+  const av=[];let j=0,sum=0;for(let i=0;i<tr.length;i++){sum+=tr[i][1];while(tr[i][0]-tr[j][0]>1){sum-=tr[j][1];j++;}av.push(sum/(i-j+1)*k);}line(F,xs,av,K.fit,2.4);
+  const rg=reg(S.T);setH('roTrace',rg==='lro'?'steady field → the spin precesses → oscillation in A(t)':rg==='sr'?'the field wanders → no clean precession → fast relaxation in A(t)':'the field averages away → slow relaxation only');}
+ setH('lgTr',lg(rgba(K.B,0.8),'instantaneous')+lg(K.fit,'1-s average')+(bt>0?lg(K.nu,'ordered value'):''));}
+function compList(){return [['osc','osc','A₁ oscillating'],['tail','tail','A₂ ∥ field'],['bg','bgc','A₃ Ag foil'],['fast','cor','A₄ fast'],['slow','gl','A₅ slow'],['flat','pm','A₆ flat']];}
+function drawAT(){const cv=$('cvAT');if(!cv||!S.mdl)return;const tz=S.tz;
+ const F=frame(cv,{x:[0,tz],y:[0,26],xl:'t (μs)',yl:'A(t) (%)',zones:[{a:0,b:0.1,c:rgba(pal().axis,0.25)}]}),K=F.K;let L='';
+ if(S.comp)compList().forEach(([c,col,lab])=>{const a=S.mdl.c[c];if(!a.some(v=>Math.abs(v)>1e-5))return;line(F,S.mdl.t,Array.from(a,v=>100*v),K[col],1.4,[5,3]);L+=lg(K[col],lab);});
+ line(F,S.mdl.t,Array.from(S.mdl.tot,p=>100*p),K.nu,2.6);L+=lg(K.nu,'A(t), paper fit');setH('lgAT',L);
+ const p=S.mdl.p,i=S.mdl.info;
+ setH('roAT',(p.r==='lro'?`<b>Static order.</b> ν = ${fN(p.nu)} → B = ${fB(p.nu/GAM)} = ${fTu(TPM*p.nu/GAM)} turns per muon life; damped fast (λ₁ = 12.4 μs⁻¹: the field differs from muon to muon).`:`<b>${p.r==='sr'?'Short-range patches':'Paramagnet'}.</b> No oscillation; λ₄, λ₅, A₆ read from Fig. 10b–c.`)+'<br>'+fxLine(S.mdl,S.comp?'teal = sum of the dashed terms':'teal'));}
+function frameP(g,K,rc,o){const m={l:rc.x+50,r:rc.x+rc.w-10,t:rc.y+8,b:rc.y+rc.h-(o.xl?30:16)},pw=m.r-m.l,ph=m.b-m.t,X=v=>m.l+(v-o.x[0])/(o.x[1]-o.x[0])*pw,Y=v=>m.t+ph-(v-o.y[0])/(o.y[1]-o.y[0])*ph;
+ (o.zones||[]).forEach(z=>{g.fillStyle=z.c;g.fillRect(X(z.a),m.t,X(z.b)-X(z.a),ph);});
+ g.font='12px system-ui,sans-serif';g.strokeStyle=K.grid;g.fillStyle=K.mute;g.lineWidth=1;
+ ticks(o.x[0],o.x[1],6).forEach(v=>{const x=X(v);g.beginPath();g.moveTo(x,m.t);g.lineTo(x,m.b);g.stroke();if(o.xl){g.textAlign='center';g.textBaseline='top';g.fillText(ft(v),x,m.b+3);}});
+ ticks(o.y[0],o.y[1],3).forEach(v=>{const y=Y(v);g.beginPath();g.moveTo(m.l,y);g.lineTo(m.r,y);g.stroke();g.textAlign='right';g.textBaseline='middle';g.fillText(ft(v),m.l-4,y);});
+ g.strokeStyle=K.axis;g.strokeRect(m.l+.5,m.t+.5,pw-1,ph-1);g.fillStyle=K.ink;
+ if(o.xl){g.textAlign='center';g.textBaseline='bottom';g.fillText(o.xl,m.l+pw/2,rc.y+rc.h-1);}
+ g.save();g.translate(rc.x+2,m.t+ph/2);g.rotate(-Math.PI/2);g.textAlign='center';g.textBaseline='top';g.fillText(o.yl,0,0);g.restore();
+ return {g,X,Y,m:{l:m.l,t:m.t},pw,ph,K};}
+function drawPaper(){const cv=$('cvPap');if(!cv)return;const {g,W,H}=setupCv(cv),K=pal(),k=UNITS[S.unit].k,h1=Math.floor(H*0.5);
+ const zones=[{a:0,b:PAP.T2,c:rgba(K.osc,0.07)},{a:PAP.T2,b:PAP.T1,c:rgba(K.cor,0.08)}];
+ const F1=frameP(g,K,{x:0,y:0,w:W,h:h1},{x:[0,TMAX],y:[0,2.3/GAM*k],yl:{mT:'B (mT)',MHz:'ν (MHz)',turns:'turns / life'}[S.unit],zones});
+ const Ts=[],Ys=[];for(let i=0;i<=400;i++){const T=TMAX*i/400;Ts.push(T);Ys.push(nuT(T)/GAM*k);}line(F1,Ts,Ys,K.nu,2);
+ pts(F1,PAP.nu.map(p=>p[0]),PAP.nu.map(p=>p[1]/GAM*k),null,K.fit,4);
+ const F2=frameP(g,K,{x:0,y:h1,w:W,h:H-h1},{x:[0,TMAX],y:[7,13],xl:'T (K)',yl:'A₆ (%)',zones});
+ const T2=[],Y2=[];for(let i=0;i<=300;i++){const T=PAP.T2+(TMAX-PAP.T2)*i/300;T2.push(T);Y2.push(interp(PAP.A6,T));}line(F2,T2,Y2,rgba(K.pm,0.6),1.4,[4,3]);
+ pts(F2,PAP.A6.map(p=>p[0]),PAP.A6.map(p=>p[1]),null,K.pm,4);
+ [F1,F2].forEach(F=>{const x=F.X(S.T);g.strokeStyle=K.T;g.lineWidth=2;g.setLineDash([]);g.beginPath();g.moveTo(x,F.m.t);g.lineTo(x,F.m.t+F.ph);g.stroke();});
+ g.fillStyle=K.mute;g.font='12px system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText('Feng et al. 2026, Fig. 10a–b (digitized)',W-14,12);
+ setH('lgPap',lg(K.fit,'Fig. 10a data',1)+lg(K.nu,{mT:'fit B(T) = 15.1 mT',MHz:'fit ν(T) = 2.04 MHz',turns:'fit 4.5 turns'}[S.unit]+'·[1−(T/T₂)²]^0.38')+lg(K.pm,'A₆ data (Fig. 10b)',1)+lg(K.T,'now'));
+ const p=pars(S.T);setH('roPap',p.r==='lro'?`T = ${S.T.toFixed(1)} K: ν = ${fN(p.nu)} = ${fB(p.nu/GAM)} = ${fTu(TPM*p.nu/GAM)} turns per life`:`T = ${S.T.toFixed(1)} K: no oscillation · A₆ = ${(100*p.A6).toFixed(1)} % ${p.r==='sr'?'(grows while the magnetic patches shrink)':'(constant above 30 K)'}`);}
+
+/* ---------- step 3: longitudinal field ---------- */
+const LV={S:[0,0,-1],B:[0,0,0],jump:0,t:0,trail:[],R:rng(31),key:''};
+function lvReset(){const p=pars(S.T);LV.S=[0,0,-1];LV.t=0;LV.trail=[];LV.jump=0;
+ if(p.r==='lro'){const B=p.nu/GAM,th=60*Math.PI/180;LV.B=[0,B*Math.sin(th),B*Math.cos(th)];}else LV.B=null;}
+function lvField(){const p=pars(S.T);if(p.r==='lro')return add(LV.B,[0,0,-S.lf]);const Br=fluctRms(p),R=LV.R;return [gauss(R)*Br,gauss(R)*Br,gauss(R)*Br-S.lf];}
+function lvSync(){const k=reg(S.T)+'|'+S.lf+'|'+S.T.toFixed(1);if(k!==LV.key){LV.key=k;lvReset();}}
+function lvStep(dtw){lvSync();
+ let left=dtw*S.speed*0.8;const dyn=reg(S.T)!=='lro';if(!LV.cur||!dyn)LV.cur=lvField();
+ while(left>1e-12){let h=left;if(dyn){if(LV.jump<=0){LV.cur=lvField();LV.jump=1/NUC;}h=Math.min(h,LV.jump);LV.jump-=h;}
+  const v=LV.cur,Bt=nrm(v);if(Bt>1e-9)LV.S=rot(LV.S,scl(v,1/Bt),-PI2*GAM*Bt*h);left-=h;LV.t+=h;}
+ const Bn=nrm(lvMean());LV.fast=PI2*GAM*Bn*dtw*S.speed*0.8>0.5;
+ if(!LV.fast){LV.trail.push(LV.S);if(LV.trail.length>220)LV.trail.shift();}else LV.trail=[];
+ if(LV.t>4){LV.S=[0,0,-1];LV.t=0;LV.trail=[];}}
+function lvMean(){const p=pars(S.T);return p.r==='lro'?add(LV.B,[0,0,-S.lf]):[0,0,-S.lf];}
+function fLen(b,Lm){return Lm*(0.25+0.75*b/(b+15));}
+function drawLF(){const cv=$('cvLF');if(!cv)return;lvSync();const {g,W,H}=setupCv(cv),K=pal(),cx=W*0.52,cy=H*0.55,Lm=Math.min(W*0.34,H*0.4),P=v=>[cx+Lm*(v[2]-0.38*v[0]),cy-Lm*(v[1]-0.22*v[0])];
+ const z0=P([0,0,-1.25]),z1=P([0,0,1.25]);g.strokeStyle=K.axis;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(z0[0],z0[1]);g.lineTo(z1[0],z1[1]);g.stroke();g.setLineDash([]);
+ g.fillStyle=K.mute;g.font='12px system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('beam axis (z) →',z1[0]-70,z1[1]-6);
+ const dyn=reg(S.T)!=='lro',p=pars(S.T),drawF=(v,c,lab,w,below)=>{const b=nrm(v);if(b<1e-6)return;const L=fLen(b,1),e=P(scl(v,L/b));arrowL(g,[cx,cy],e,c,w);g.fillStyle=c;g.font='bold 12.5px system-ui,sans-serif';g.textAlign=e[0]<cx?'right':'left';g.textBaseline=below?'top':'bottom';g.fillText(lab,e[0]+(e[0]<cx?-4:4),e[1]+(below?4:-3));};
+ if(S.lf>0)drawF([0,0,-S.lf],K.lf,'B_LF '+fB(S.lf),3,true);
+ if(!dyn){drawF(LV.B,K.B,'B_int '+fB(nrm(LV.B)),3);if(S.lf>0)drawF(add(LV.B,[0,0,-S.lf]),K.ink,'total',2);}
+ else if(LV.cur){drawF(add(LV.cur,[0,0,S.lf]),rgba(K.B,0.8),'B_int (jumps)',2.4);if(S.lf>0)drawF(LV.cur,K.ink,'total',2);}
+ if(LV.trail.length>1){g.lineWidth=1.6;for(let j=1;j<LV.trail.length;j++){const a=P(LV.trail[j-1]),b=P(LV.trail[j]);g.strokeStyle=rgba(K.spin,0.06+0.5*j/LV.trail.length);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}}
+ if(LV.fast){const u0=lvMean(),un=nrm(u0)||1,u=scl(u0,1/un),sp=dot(LV.S,u),perp=Math.sqrt(Math.max(0,1-sp*sp)),ref=Math.abs(u[1])<0.9?[0,1,0]:[1,0,0],e1=cross(u,ref),e1n=scl(e1,1/nrm(e1)),e2=cross(u,e1n);
+  g.strokeStyle=rgba(K.spin,0.55);g.lineWidth=2;g.beginPath();for(let j=0;j<=60;j++){const a=PI2*j/60,q=add(scl(u,sp),add(scl(e1n,perp*Math.cos(a)),scl(e2,perp*Math.sin(a)))),pp=P(q);j?g.lineTo(pp[0],pp[1]):g.moveTo(pp[0],pp[1]);}g.stroke();
+  g.fillStyle=K.mute;g.font='12px system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText('turns too fast to draw: cone shown',W-10,8);}
+ const tip=P(LV.S);arrowL(g,[cx,cy],tip,K.spin,3.2);g.fillStyle=K.spin;g.beginPath();g.arc(cx,cy,5,0,PI2);g.fill();
+ g.font='bold 13px system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('μ spin',tip[0]+5,tip[1]-3);
+ g.font='12px system-ui,sans-serif';g.fillStyle=K.mute;g.textAlign='left';g.textBaseline='top';g.fillText(`one muon · t = ${LV.t.toFixed(2)} μs · spin still along its start: ${(-LV.S[2]).toFixed(2)}`,10,8);
+ setH('lgLF',lg(K.spin,'muon spin')+lg(K.B,'internal field')+lg(K.lf,'applied LF')+lg(K.ink,'total field'));
+ if(!dyn){const L=lfSplitC(p.nu/GAM,S.lf);setH('roLF',`<b>Static internal field</b> ${fB(p.nu/GAM)} (here 60° to the spin). ${S.lf>0?`With B<sub>LF</sub> = ${fB(S.lf)} the total field points closer to the spin axis, so the spin stays near its start: powder average ${(100*L.f).toFixed(0)} % kept (ZF: 33 %).`:'In zero field the spin turns around the internal field; on average only ⅓ stays.'}`);}
+ else{const Br=fluctRms(p),r=RED(S.lf);setH('roLF',`<b>Fluctuating field</b> ≈ ${fB(Br)} rms, a new value every ~5 ns (ν<sub>c</sub> = 200 μs⁻¹, assumed). ${S.lf>0?`B<sub>LF</sub> = ${fB(S.lf)}: the dynamic relaxation keeps ${(100*r).toFixed(0)} % of its rate; it is suppressed only when γB<sub>LF</sub> ≳ ν<sub>c</sub>, i.e. B<sub>LF</sub> ≳ ${fB(NUC/(PI2*GAM))}.`:'In zero field the spin slowly wanders away: relaxation, no precession.'}`);}}
+function drawLFA(){const cv=$('cvLFA');if(!cv)return;const tz=Math.max(S.tz,4),t=grid(500,0,tz),z=model(t,S.T,0,'EMU',false),l=model(t,S.T,S.lf,'EMU',false);
+ const F=frame(cv,{x:[0,tz],y:[0,26],xl:'t (μs)',yl:'A(t) (%)',zones:[{a:0,b:0.1,c:rgba(pal().axis,0.25)}]}),K=F.K;
+ line(F,t,Array.from(z.tot,v=>100*v),K.mute,1.8,[6,4]);line(F,t,Array.from(l.tot,v=>100*v),K.lf,2.6);
+ setH('lgLFA',lg(K.mute,'ZF (paper fit)')+lg(K.lf,'LF '+fB(S.lf)+' (model)'));
+ setH('roLFA',fxLine(z,'grey ZF (paper)')+(S.lf>0?'<br>'+fxLine(l,'orange LF '+fB(S.lf)+' (model)'):'<br><span style="color:var(--mute)">B<sub>LF</sub> = 0: the orange line is the ZF line.</span>'));}
+function keptAt(T,b,ts){const t=new Float64Array([0,ts]),m=model(t,T,b,'EMU',true),bg=reg(T)==='lro'?PAP.A3:pars(T).A6;return (m.tot[1]-bg)/(m.tot[0]-bg);}
+function recov(T,b,ts){const k0=keptAt(T,0,ts);return (keptAt(T,b,ts)-k0)/(1-k0);}
+function drawDec(){const cv=$('cvDec');if(!cv)return;const K=pal(),u=b=>Math.log10(b),ts=0.3;
+ const F=frame(cv,{x:[u(0.3),u(450)],y:[0,1.05],xl:'B_LF (mT), log scale',yl:'recovered (0 → 1)',logx:true}),xs=[],ya=[],yb=[],yc=[];
+ for(let i=0;i<=120;i++){const b=0.3*Math.pow(450/0.3,i/120);xs.push(u(b));ya.push(recov(5,b,ts));yb.push(recov(20,b,ts));yc.push(recov(40,b,ts));}
+ const rg=reg(S.T),wd=r=>rg===r?3.6:1.8;line(F,xs,ya,K.osc,wd('lro'));line(F,xs,yb,K.cor,wd('sr'));line(F,xs,yc,K.pm,wd('pm'));
+ vline(F,u(B0),K.mute,'15 mT = internal field',[4,4],4);vline(F,u(NUC/(PI2*GAM)),K.mute,'235 mT ≈ ν_c/γ',[4,4],44);
+ if(S.lf>0){pts(F,[u(S.lf)],[recov(S.T,S.lf,ts)],null,K.ink,5);}
+ setH('lgDec',lg(K.osc,'5 K: static order')+lg(K.cor,'20 K: patches')+lg(K.pm,'40 K: fluctuating')+lg(K.ink,'now: your T and B_LF',1));
+ setH('roDec','Model lines, not data. y = share of the ZF loss at t = 0.3 μs that the LF wins back (0 = like ZF, 1 = held). 5 K static: rises at a few × 15 mT · 40 K fluctuating: only near 235 mT (ν<sub>c</sub> assumed) · 20 K: two steps.');}
+
+/* ---------- plotting ---------- */
+function setupCv(cv){const r=cv.parentElement.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.max(20,r.width),H=Math.max(20,r.height);const w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);return {g,W,H};}
+function ticks(a,b,n){const sp=b-a;if(!(sp>0))return [a];const raw=sp/n,p=10**Math.floor(Math.log10(raw)),f=raw/p,st=(f<1.5?1:f<3.5?2:f<7.5?5:10)*p,o=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+1e-9*Math.abs(st);v+=st)o.push(+v.toPrecision(10));return o;}
+function ft(v){const a=Math.abs(v);if(a<1e-12)return '0';if(a>=100)return v.toFixed(0);if(a>=10)return String(+v.toFixed(1));if(a>=1)return String(+v.toFixed(2));return String(+v.toPrecision(2));}
+function frame(cv,o){
+ const {g,W,H}=setupCv(cv),K=pal(),sm=W<430,m={l:sm?42:54,r:12,t:10,b:sm?32:38},pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const X=v=>m.l+(v-o.x[0])/(o.x[1]-o.x[0])*pw,Y=v=>m.t+ph-(v-o.y[0])/(o.y[1]-o.y[0])*ph;
+ g.font='12px system-ui,sans-serif';
+ (o.zones||[]).forEach(z=>{const a=Math.max(X(z.a),m.l),b=Math.min(X(z.b),m.l+pw);if(b<=a)return;g.fillStyle=z.c;g.fillRect(a,m.t,b-a,ph);if(z.lab&&b-a>40){g.fillStyle=K.mute;g.textAlign='center';g.textBaseline='top';g.fillText(z.lab,(a+b)/2,m.t+4);}});
+ g.strokeStyle=K.grid;g.lineWidth=1;g.fillStyle=K.mute;
+ const xt=o.logx?(()=>{const a=[];for(let v=Math.ceil(o.x[0]);v<=Math.floor(o.x[1]);v++)a.push(v);return a;})():ticks(o.x[0],o.x[1],sm?4:7);
+ xt.forEach(v=>{const x=X(v);g.beginPath();g.moveTo(x,m.t);g.lineTo(x,m.t+ph);g.stroke();g.textAlign='center';g.textBaseline='top';g.fillText(o.logx?ft(Math.pow(10,v)):ft(v),x,m.t+ph+3);});
+ ticks(o.y[0],o.y[1],sm?4:6).forEach(v=>{const y=Y(v);g.beginPath();g.moveTo(m.l,y);g.lineTo(m.l+pw,y);g.stroke();g.textAlign='right';g.textBaseline='middle';g.fillText(ft(v),m.l-4,y);});
+ g.strokeStyle=K.axis;g.strokeRect(m.l+.5,m.t+.5,pw-1,ph-1);
+ g.fillStyle=K.ink;g.textAlign='center';g.textBaseline='bottom';g.fillText(o.xl,m.l+pw/2,H-1);
+ g.save();g.translate(2,m.t+ph/2);g.rotate(-Math.PI/2);g.textBaseline='top';g.fillText(o.yl,0,0);g.restore();
+ return {g,W,H,X,Y,m,pw,ph,K,sm};}
+function clip(F,fn){const g=F.g;g.save();g.beginPath();g.rect(F.m.l,F.m.t,F.pw,F.ph);g.clip();fn(g);g.restore();}
+function line(F,xs,ys,c,w,dash){clip(F,g=>{g.strokeStyle=c;g.lineWidth=w||1.5;g.setLineDash(dash||[]);g.beginPath();let st=false;for(let i=0;i<xs.length;i++){const y=ys[i];if(!isFinite(y)){st=false;continue;}const X=F.X(xs[i]),Y=F.Y(y);st?g.lineTo(X,Y):g.moveTo(X,Y);st=true;}g.stroke();g.setLineDash([]);});}
+function pts(F,xs,ys,es,c,r,ec){clip(F,g=>{g.strokeStyle=ec||c;g.fillStyle=c;g.lineWidth=1;for(let i=0;i<xs.length;i++){const X=F.X(xs[i]),Y=F.Y(ys[i]);if(es&&es[i]){g.beginPath();g.moveTo(X,F.Y(ys[i]-es[i]));g.lineTo(X,F.Y(ys[i]+es[i]));g.stroke();}g.beginPath();g.arc(X,Y,r||2,0,PI2);g.fill();}});}
+function vline(F,x,c,lab,dash,top){const g=F.g,X=F.X(x);if(X<F.m.l-1||X>F.m.l+F.pw+1)return;g.strokeStyle=c;g.lineWidth=1.5;g.setLineDash(dash||[5,4]);g.beginPath();g.moveTo(X,F.m.t);g.lineTo(X,F.m.t+F.ph);g.stroke();g.setLineDash([]);if(lab){g.fillStyle=c;g.font='12px system-ui,sans-serif';g.textBaseline='top';const tw=g.measureText(lab).width;const right=X+4+tw<F.m.l+F.pw;g.textAlign=right?'left':'right';g.fillText(lab,right?X+4:X-4,F.m.t+(top||18));}}
+function arrow(g,p0,p1,c,w){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy);if(L<2)return;const ux=dx/L,uy=dy/L,hs=Math.min(10,L*0.35);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w||2.5;g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0]-ux*hs*0.8,p1[1]-uy*hs*0.8);g.stroke();g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p1[0]-ux*hs-uy*hs*0.5,p1[1]-uy*hs+ux*hs*0.5);g.lineTo(p1[0]-ux*hs+uy*hs*0.5,p1[1]-uy*hs-ux*hs*0.5);g.closePath();g.fill();}
+
+/* ---------- layouts ---------- */
+const CAP={
+ 1:'<b>One muon.</b> The μ⁺ arrives with its spin pointing back along the beam (towards detector F), stops in the powder, feels the local field B and turns around it until it decays. The positron leaves preferably along the spin and hits F or B: one muon → one count. <b>Fast</b> counts many muons: the dots follow the paper’s Eq. (1), an oscillation that dies after ~0.3 μs. <b>Ideal: λ₁ = 0</b> is the same formula without the damping, as if every muon felt exactly the same field.',
+ 2:'<b>Beam: pulsed or continuous.</b> EMU (ISIS): a pulse of ~10⁴ muons every 25 ms, all within ~80 ns, one clock for the whole pulse. GPS (PSI): single muons, each with its own clock; a second muon inside the 10 μs gate spoils the event. Either way: positron times → F and B histograms → A(t).',
+ 3:'<b>From many positrons to one number.</b> 20 million positrons (simulated from the paper’s Eq. 1) give one smooth A(t). The field differs from muon to muon, so the oscillation is washed out after ~0.3 μs. <b>Zoom like the paper</b> shows the one dip and one bump that remain; the real data (right) look the same. <b>Fit</b> (Eq. 1 below 11.3 K, Eq. 2 above) gives ν → B = 2πν/γ<sub>μ</sub>.',
+ 4:'<b>Frequency window.</b> Which fields can a spectrometer see? Top right: the muons of one EMU pulse start over ~80 ns, so fast-turning spins fan out and the average shrinks; GPS times every muon. Left: the visible part for every field. Pb₂MgReO₆ (≈ 2 MHz) keeps 92 % on EMU. Move the <b>What-if field</b>.',
+ 5:'<b>Cooling in zero field.</b> Left: one layer of Re moments around one muon (picture). Right: what EMU records, drawn with the paper’s fit functions (Eq. 1, 2) and data (Fig. 10). Below 11.3 K: oscillation. 11.3–30 K: fast relaxation, the flat part A₆ shrinks. Above 30 K: paramagnet.',
+ 6:'<b>Longitudinal field (LF).</b> A field along the initial spin. A static internal field is held once B<sub>LF</sub> ≫ 15 mT; a fluctuating field keeps relaxing until γB<sub>LF</sub> ≳ ν<sub>c</sub>. This tells static from dynamic. (Model curves: the paper’s LF data are in its SI.)'};
+const PAN={
+ anim:{t:'One muon in the sample',cv:'cvAnim',ro:'roAnim',lg:'lgAn'},
+ tl:{t:'Time axis: pulsed or continuous',cv:'cvTL',ro:'roTL',lg:'lgTL'},
+ sig:{t:'Asymmetry A(t) and fit',cv:'cvSig',ro:'roSig',lg:'lgSig'},
+ pfig:{t:'Real data: paper Fig. 10a inset (ZF, 5 K)',cv:'cvPfig',ro:'roPfig',lg:'lgPf'},
+ spec:{t:'Fourier spectrum = field distribution',cv:'cvSpec',ro:'roSpec',lg:'lgS'},
+ winL:{t:'Visible oscillation vs field (log scale)',cv:'cvWinL',ro:'roWinL',lg:'lgW'},
+ winA:{t:'Why: one pulse, many start times (animated)',cv:'cvWinA',ro:'roWinA',lg:'lgWA'},
+ winR:{t:'The same in time: instrument only (no sample damping)',cv:'cvWinR',ro:'roWinR',lg:'lgW2'},
+ beam:{t:'Muons in, positrons out (side view)',cv:'cvBeam',ro:'roBeam',lg:'lgBeam'},
+ hist:{t:'Counts per time bin',cv:'cvHist',lg:'lgH'},
+ asy1:{t:'A(t) = (F − αB)/(F + αB), α = 1',cv:'cvAsy1',ro:'roAsy1',lg:'lgA1'},
+ spins:{t:'Re moments around one muon',cv:'cvSpins',lg:'lgSp',ruler:true},
+ trace:{t:'Field at the muon vs time',cv:'cvTrace',ro:'roTrace',lg:'lgTr'},
+ at:{t:'What EMU records at this T',cv:'cvAT',ro:'roAT',lg:'lgAT'},
+ pap:{t:'Paper data vs T',cv:'cvPap',ro:'roPap',lg:'lgPap'},
+ lf:{t:'One muon: internal field + LF',cv:'cvLF',ro:'roLF',lg:'lgLF'},
+ lfa:{t:'A(t): ZF vs LF',cv:'cvLFA',ro:'roLFA',lg:'lgLFA'},
+ dec:{t:'Decoupling (model): static vs fluctuating',cv:'cvDec',ro:'roDec',lg:'lgDec'}};
+const STG={1:{c:[['anim'],['hist','asy1']],w:[1.25,1]},2:{c:[['beam'],['tl','asy1']],w:[1.2,1]},3:{c:[['sig'],['pfig','spec']],w:[1.3,1]},4:{c:[['winL'],['winA','winR']],w:[1,1.15]},5:{c:[['spins','trace'],['at','pap']],w:[1.15,1]},6:{c:[['lf'],['lfa','dec']],w:[1.1,1]}};
+const HNAME=['','one-muon','beam','signal','window','cooling','lf'];
+function panelHTML(id){const p=PAN[id];return `<div class="panel" data-p="${id}"><div class="ph"><b>${p.t}</b><span id="${p.lg}"></span><button class="px" data-hide="${id}" title="Hide this panel" aria-label="Hide: ${p.t}">×</button></div><div class="cv"><canvas id="${p.cv}"></canvas></div>${p.ruler?'<div class="rul"><canvas id="cvRuler" aria-label="Temperature ruler: click to set T"></canvas></div>':''}${p.ro?`<div class="ro" id="${p.ro}"></div>`:''}</div>`;}
+function buildMain(){const st=STG[S.stage],cols=[],ws=[];st.c.forEach((col,i)=>{const vis=col.filter(id=>!S.hidden.has(id));if(vis.length){cols.push(vis);ws.push(st.w[i]);}});
+ const m=$('main');
+ if(!cols.length){m.innerHTML='<div class="empty">All panels of this step are hidden. Click a chip above to bring one back.</div>';m.style.gridTemplateColumns='minmax(0,1fr)';}
+ else{m.innerHTML=cols.map(c=>c.length===1?panelHTML(c[0]):`<div class="col">${c.map(panelHTML).join('')}</div>`).join('');m.style.gridTemplateColumns=ws.map(w=>`minmax(0,${w}fr)`).join(' ');}
+ const hid=st.c.flat().filter(id=>S.hidden.has(id)),hb=$('hbar');hb.hidden=!hid.length;hb.innerHTML=hid.length?'<span class="lbl">Hidden:</span>'+hid.map(id=>`<button class="chip" data-show="${id}">+ ${PAN[id].t}</button>`).join(''):'';
+ bindRuler();}
+function setStage(n){if(n!==5&&S.cool)S.cool=null;const key=()=>idealNow()+'|'+lfNow()+'|'+instNow(),was=key();S.stage=n;if(was!==key()){recompute();mcReset();S.data=null;S.fit=null;AN.on=false;AN.e=null;}closePops();
+ document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.s===n));
+ buildMain();
+ $('cap').innerHTML=CAP[n];
+ try{history.replaceState(null,'','#'+HNAME[n]);}catch(e){}
+ acts();refresh();draw();}
+function IDSEG(){return `<div class="seg" id="idSeg"><button data-id="0" class="${S.ideal?'':'on'}">Pb₂MgReO₆ (paper)</button><button data-id="1" class="${S.ideal?'on':''}">Ideal: λ₁ = 0</button></div>`;}
+function acts(){const a=$('acts');let h='';
+ if(S.stage===1)h=`<button class="act" id="aAnFast">${AN.fastC?'Stop fast counting':'Fast: count many muons'}</button>${IDSEG()}<button class="act ghost" id="aAnPlay">${AN.play?'Pause':'Play'}</button><button class="chip" data-qt="5">5 K</button><button class="chip" data-qt="20">20 K</button><button class="chip" data-qt="40">40 K</button>`;
+ if(S.stage===2)h=`<div class="seg" id="instSeg"><button data-i="EMU" class="${S.inst==='EMU'?'on':''}">EMU · pulsed</button><button data-i="GPS" class="${S.inst==='GPS'?'on':''}">GPS · continuous</button></div><button class="act" id="aFast">${BM.fast?'Stop fast counting':'Fast: count many pulses'}</button><button class="act ghost" id="aPlay">${BM.play?'Pause':'Play'}</button><button class="chip" data-qt="5">5 K</button><button class="chip" data-qt="20">20 K</button><button class="chip" data-qt="40">40 K</button>`;
+ if(S.stage===3)h=`<div class="seg" id="vwSeg"><button data-v="full" class="${S.view==='full'?'on':''}">Full view</button><button data-v="zoom" class="${S.view==='zoom'?'on':''}">Zoom like the paper</button></div><button class="act" id="aFit">Fit</button><div class="seg" id="evSeg"><button data-ev="2" class="${S.ev===2?'on':''}">2 M</button><button data-ev="20" class="${S.ev===20?'on':''}">20 M positrons</button></div><button class="chip" data-qt="5">5 K</button><button class="chip" data-qt="20">20 K</button><button class="chip" data-qt="40">40 K</button>`;
+ if(S.stage===4)h=`<label class="tst"><span>What-if field</span><input type="range" id="aTest" min="0" max="1000" aria-label="What-if field"><output id="oTest"></output></label><button class="act ghost" id="aTestR">Back to sample</button><button class="chip" data-qt="5">5 K</button><button class="chip" data-qt="20">20 K</button><button class="chip" data-qt="40">40 K</button>`;
+ if(S.stage===5)h=`<button class="act" id="aSpPlay">${SP.play?'Pause':'Play'}</button><button class="act ghost" id="aCool">${S.cool?'Stop cooling':'Cool down 50 → 1.5 K'}</button><button class="chip" data-qt="40">40 K · paramagnet</button><button class="chip" data-qt="20">20 K · short-range</button><button class="chip" data-qt="5">5 K · ordered</button>`;
+ if(S.stage===6)h=`<label class="tst"><span>B<sub>LF</sub></span><input type="range" id="aLF" min="0" max="1000" aria-label="Longitudinal field"><output id="oaLF"></output></label><button class="chip" data-lf="0">ZF</button><button class="chip" data-lf="20">20 mT</button><button class="chip" data-lf="100">100 mT</button><button class="chip" data-lf="400">400 mT</button><button class="chip" data-qt="5">5 K</button><button class="chip" data-qt="20">20 K</button><button class="chip" data-qt="40">40 K</button>`;
+ a.innerHTML=h;
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f;};
+ on('aPlay',()=>{BM.play=!BM.play;acts();});
+ a.querySelectorAll('#idSeg button').forEach(b=>b.onclick=()=>{S.ideal=b.dataset.id==='1';AN.on=false;AN.e=null;BM.phase='gap';BM.ph=9;changed();acts();});
+ a.querySelectorAll('#vwSeg button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;acts();drawSig();});on('aAnPlay',()=>{AN.play=!AN.play;acts();});on('aAnFast',()=>{AN.fastC=!AN.fastC;acts();});
+ on('aFit',()=>{if(!S.data)S.data=simulate();S.fit=fitData(S.data);drawSig();drawSpec();});on('aNew',()=>{S.seed++;S.data=simulate();S.fit=null;drawSig();drawSpec();});
+ a.querySelectorAll('#evSeg button').forEach(b=>b.onclick=()=>{S.ev=+b.dataset.ev;S.data=simulate();S.fit=null;acts();drawSig();drawSpec();});
+ const ti=$('aTest');if(ti){ti.value=logInv(testB()||B0,0.05,5000);$('oTest').textContent=inUnit(testB());ti.oninput=e=>{S.wtest=+logMap(+e.target.value,0.05,5000).toPrecision(3);$('oTest').textContent=inUnit(S.wtest);WA.t=null;WA.hold=0;drawWinL();drawWinR();};}
+ on('aTestR',()=>{S.wtest=null;WA.t=null;WA.hold=0;acts();drawWinL();drawWinR();});on('aFast',()=>{BM.fast=!BM.fast;acts();});on('aReset',()=>{mcReset();draw();});
+ a.querySelectorAll('#instSeg button').forEach(b=>b.onclick=()=>{S.inst=b.dataset.i;BM.phase='gap';BM.ph=9;BM.pulses=0;BM.hits=[];if(S.inst==='GPS')tlGen();changed();acts();});
+ on('aSpPlay',()=>{SP.play=!SP.play;acts();});on('aCool',()=>{S.cool=S.cool?null:{from:TMAX,to:TMIN,t:0,dur:30,last:0};acts();});
+ a.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{S.cool=null;S.T=+b.dataset.qt;syncT();changed();acts();});
+ a.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{S.lf=+b.dataset.lf;changed(true);acts();});
+ const li=$('aLF');if(li){li.value=S.lf>0?logInv(S.lf,0.1,450):0;$('oaLF').textContent=S.lf>0?fB(S.lf):'0 (ZF)';li.oninput=e=>{const v=+e.target.value;S.lf=v<3?0:+logMap(v,0.1,450).toPrecision(3);$('oaLF').textContent=S.lf>0?fB(S.lf):'0 (ZF)';changed(true);};}
+}
+
+/* ---------- formulas + read-outs ---------- */
+function refresh(){
+ const T=S.T,p=pars(T),i=S.mdl?S.mdl.info:{};
+ $('tLab').textContent=`T = ${T.toFixed(1)} K`;tMarks();
+ $('gDisplay').textContent=`Display: ${UNITS[S.unit].sh} ▾`;
+ document.querySelectorAll('#units button,#units2 button').forEach(x=>x.classList.toggle('on',x.dataset.u===S.unit));
+ let fx='';
+ if(S.stage===1||S.stage===2){const nu=nuT(T);
+  fx=`<div>N<sub>F,B</sub>(t) = N₀e<sup>−t/τ<sub>μ</sub></sup>[1 ± A(t)] → A(t) = (N<sub>F</sub> − αN<sub>B</sub>)/(N<sub>F</sub> + αN<sub>B</sub>) &nbsp;·&nbsp; F = the detector the initial spin points to &nbsp;·&nbsp; α = efficiency ratio of the two detector banks (= 1 here; in a real run set with a weak transverse field) &nbsp;·&nbsp; τ<sub>μ</sub> = 2.197 μs ≙ 100 years</div><div class="v">Pb₂MgReO₆, paper Eq. (1): A(t) = A₁cos(2πνt)e<sup>−λ₁t</sup> + A₂e<sup>−λ₂t</sup> + A₃, λ₁ = 12.4 μs⁻¹${idealNow()?' · ideal: the same with λ₁ = 0':''} · above 11.3 K: Eq. (2)</div>`;
+  fx+=`<div class="v">EMU: start times ±34 ns (80 ns pulse) → kept part of the oscillation = exp[−(2πνσ<sub>t</sub>)²/2] = ${nu>0?(100*res(nu,0.034)).toFixed(0)+' % at '+fN(nu):'— (no oscillation at this T)'} &nbsp;·&nbsp; GPS: ±0.16 ns, but one muon per 10 μs gate</div>`;}
+ if(S.stage===3){fx=`<div>T &lt; 11.3 K, Eq. (1): A(t) = A₁cos(2πνt)e<sup>−λ₁t</sup> + A₂e<sup>−λ₂t</sup> + A₃ → fit gives ν → <span class="q-B">B = 2πν/γ<sub>μ</sub></span>, γ<sub>μ</sub>/2π = 135.5 MHz/T</div><div class="v">T &gt; 11.3 K, Eq. (2): A(t) = A₄e<sup>−λ₄t</sup> + A₅e<sup>−λ₅t</sup> + A₆ · error of ν ∝ 1/√N: 2 M → 20 M positrons = 3× smaller</div>`;}
+ if(S.stage===4){const nu=GAM*testB();fx=`<div>visible part = exp[−(2πνσ<sub>t</sub>)²/2] × [1 − exp(−(νT<sub>w</sub>)²)], σ<sub>t</sub> = 34 ns (EMU), 0.16 ns (GPS), T<sub>w</sub> ≈ 10 μs</div><div class="v">now: ν = ${fN(nu)} → EMU ${(100*vis(nu,INST.EMU.sig)).toFixed(0)} %, GPS ${(100*vis(nu,INST.GPS.sig)).toFixed(0)} %</div>`;}
+ if(S.stage===5){
+  fx=p.r==='lro'?`<div>T &lt; T₂: A(t) = <span class="q-osc">A₁cos(2πνt)e<sup>−λ₁t</sup></span> + <span class="q-tail">A₂e<sup>−λ₂t</sup></span> + <span class="q-bg">A₃</span> &nbsp;·&nbsp; A₁ = 12 %, λ₁ = 12.4 μs⁻¹, A₂ = 3.92 %, λ₂ = 0.45 μs⁻¹, A₃ = 8.03 % (Ag foil)</div><div class="v"><span class="q-nu">ν</span>(T) = 2.04 MHz·[1 − (T/11.3 K)²]<sup>0.38</sup> = <span class="q-nu">${fN(p.nu)}</span> → <span class="q-B">B = 2πν/γ<sub>μ</sub> = ${fB(p.nu/GAM)}</span> = ${fTu(TPM*p.nu/GAM)} turns per life</div>`
+   :`<div>T &gt; T₂: A(t) = <span class="q-cor">A₄e<sup>−λ₄t</sup></span> + <span class="q-gl">A₅e<sup>−λ₅t</sup></span> + <span class="q-pm">A₆</span> &nbsp;·&nbsp; A₄ = 3.3 %, A₅ = 4.6 % (fixed in the paper)</div><div class="v">at T = ${T.toFixed(1)} K (Fig. 10b–c): λ₄ = ${p.l4.toFixed(2)} μs⁻¹, λ₅ = ${p.l5.toFixed(3)} μs⁻¹, A₆ = ${(100*p.A6).toFixed(1)} %</div>`;}
+ if(S.stage===6){
+  fx=`<div>static field: kept part = ⟨cos²θ⟩ of the total field (powder) → 1 when B<sub>LF</sub> ≫ B<sub>int</sub> = 15 mT</div><div class="v">dynamic field: λ(B<sub>LF</sub>) = λ(0)·ν<sub>c</sub>²/[ν<sub>c</sub>² + (γ<sub>μ</sub>B<sub>LF</sub>)²], ν<sub>c</sub> = 200 μs⁻¹ (assumed) → needs B<sub>LF</sub> ≳ ${fB(NUC/(PI2*GAM))}</div>`;}
+ $('fx').innerHTML=fx;
+ syncPop();}
+function draw(){const s=S.stage;if(s===1){drawAnim();drawHist();drawAsy1();roAnim();}else if(s===2){drawBeam();drawTL();drawAsy1();roBeam();}else if(s===3){drawSig();drawPfig();drawSpec();}else if(s===4){drawWinL();drawWinA();drawWinR();}else if(s===5){drawSpins();drawTrace();drawAT();drawPaper();drawRuler();}else{drawLF();drawLFA();drawDec();}}
+function changed(){recompute();mcReset();S.data=null;S.fit=null;refresh();draw();}
+
+/* ---------- controls ---------- */
+function setupTR(){const r=$('tR');r.min=TMIN;r.max=TMAX;r.step=0.1;}
+function syncT(){$('tR').value=S.T;}
+function tMarks(){const f=T=>(T-TMIN)/(TMAX-TMIN);$('tMarks').innerHTML=`<span style="left:calc(8px + (100% - 16px)*${f(PAP.T2).toFixed(4)})">T₂ 11.3</span><span style="left:calc(8px + (100% - 16px)*${f(PAP.T1).toFixed(4)})">T₁ 30</span>`;}
+function syncPop(){
+ document.querySelectorAll('#tzs [data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===S.tz));
+ $('tComp').classList.toggle('on',S.comp);
+ $('rSp').value=Math.round(Math.log(S.speed/0.25)/Math.log(16)*100);$('oSp').textContent='×'+S.speed.toFixed(2);
+}
+function buildPops(){
+ $('papList').innerHTML=`<b>Order:</b> T₂ = 11.3(1) K (long-range AFM), T₁ ≈ 30 K (short-range region ends)<br><b>ν(0)</b> = 2.04(4) MHz ↔ 15.1 mT ↔ 4.5 turns per muon life; β = 0.38(4)<br><b>Eq. (1), T &lt; 11.5 K:</b> A₁ = 12(3) %, λ₁ = 12.4(8) μs⁻¹, A₂ = 3.92(2) %, λ₂ = 0.45(1) μs⁻¹, A₃ = 8.03(2) %<br><b>Eq. (2), 11.5–50 K:</b> A₄ = 3.3(1) %, A₅ = 4.60(4) %; λ₄(T), λ₅(T), A₆(T) from Fig. 10b–c<br><b>Structure:</b> collinear AFM, one broad peak 7.7 mT wide, 0.16(6) μ<sub>B</sub> per Re<br><b>Sample:</b> ~400 mg powder, 25 μm Ag foil, EMU (ISIS) + GPS (PSI)`;
+ syncPop();}
+function closePops(){document.querySelectorAll('.pop').forEach(p=>p.hidden=true);document.querySelectorAll('.gbtn').forEach(b=>b.setAttribute('aria-expanded','false'));}
+function openPop(btn){const id=btn.dataset.pop,p=$(id),was=!p.hidden;closePops();if(was)return;p.hidden=false;btn.setAttribute('aria-expanded','true');
+ const dk=$('dock').getBoundingClientRect(),br=btn.getBoundingClientRect(),w=Math.min(470,window.innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(br.left,window.innerWidth-w-8))+'px';p.style.bottom=(window.innerHeight-dk.top+6)+'px';}
+document.querySelectorAll('.gbtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openPop(b);}));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.gbtn'))closePops();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePops();$('card').hidden=true;}if(e.target.tagName==='INPUT')return;if(/^[1-6]$/.test(e.key))setStage(+e.key);});
+document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>setStage(+b.dataset.s));
+function setUnit(u){S.unit=u;refresh();draw();}
+document.querySelectorAll('#units button,#units2 button').forEach(b=>b.onclick=()=>setUnit(b.dataset.u));
+$('tzs').onclick=e=>{const b=e.target.closest('[data-z]');if(b){S.tz=+b.dataset.z;syncPop();draw();}};
+$('tR').oninput=e=>{S.T=+e.target.value;if(S.cool){S.cool=null;acts();}changed();};
+$('rSp').oninput=e=>{S.speed=0.25*Math.pow(16,+e.target.value/100);syncPop();};
+$('tComp').onclick=()=>{S.comp=!S.comp;syncPop();draw();};
+$('fxBtn').onclick=()=>{const f=$('fx');f.hidden=!f.hidden;$('fxBtn').setAttribute('aria-pressed',String(!f.hidden));draw();};
+$('ctlBtn').onclick=()=>{const d=$('dock');closePops();d.hidden=!d.hidden;$('ctlBtn').setAttribute('aria-pressed',String(!d.hidden));draw();};
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-hide]');if(!b)return;S.hidden.add(b.dataset.hide);buildMain();refresh();draw();});
+$('hbar').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;S.hidden.delete(b.dataset.show);buildMain();refresh();draw();});
+const openCard=()=>{closePops();$('card').hidden=false;};$('cardBtn').onclick=openCard;$('cardX').onclick=()=>{$('card').hidden=true;};
+$('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true;};
+
+/* ---------- loop ---------- */
+let last=performance.now(),lastRo=0;
+function loop(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=Math.max(last,now);
+ if(S.cool){const c=S.cool;c.t+=dt;const p=Math.min(1,c.t/c.dur);S.T=+(c.from+(c.to-c.from)*p).toFixed(1);if(now-c.last>200||p>=1){c.last=now;syncT();changed(true);}if(p>=1){S.cool=null;acts();}}
+ if(S.stage===1){if(AN.fastC)mcRun(Math.round(1500*Math.min(S.speed,4)));anStep(dt);drawAnim();if(now-lastRo>150){lastRo=now;drawHist();drawAsy1();roAnim();}}
+ if(S.stage===2){if(BM.fast)mcRun(Math.round(6000*Math.min(S.speed,4)));beamStep(dt);drawBeam();drawTL();if(now-lastRo>150){lastRo=now;drawAsy1();roBeam();}}
+ if(S.stage===5){spinStep(dt*Math.min(S.speed,4));drawSpins();if(now-lastRo>130){lastRo=now;drawTrace();}}
+ if(S.stage===4){winStep(dt);drawWinA();}
+ if(S.stage===6){lvStep(dt);drawLF();}
+ requestAnimationFrame(loop);}
+let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>draw());}).observe($('main'));
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw());
+
+const HASH={'one-muon':1,'beam':2,'signal':3,'window':4,'cooling':5,'lf':6};
+setupTR();buildPops();recompute();mcReset();syncT();
+setStage(HASH[location.hash.slice(1)]||1);
+window.addEventListener('hashchange',()=>{const n=HASH[location.hash.slice(1)];if(n&&n!==S.stage)setStage(n);});
+requestAnimationFrame(loop);
+window.__mu={S,MC,BM,SP,LV,AN,TL,fitData,simulate,model,pars,nuT,keptAt,setStage,changed,mcRun,lfSplit,GAM,TPM,TAU,PAP};
+}
+
+</script>
+</body>
+</html>
